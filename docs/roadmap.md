@@ -5,7 +5,7 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
 - [x] **Step 0 — Rules & design.** `CLAUDE.md`, `docs/architecture.md`, `docs/roadmap.md`. Decisions: GLFW first, hidden
   behind an implementation chosen at build time (no virtual dispatch); `Input` is a plain value made from events and
   knows neither windows nor the platform; `Window` is a move-only object; no logger; ByteMath is the only dependency.
-- [ ] **Step 1 — Build system.** CMake (static library `bytee::platform`), presets (debug / release / asan / tsan),
+- [x] **Step 1 — Build system.** CMake (static library `bytee::platform`), presets (debug / release / asan / tsan),
   warnings as errors, LTO, sanitizers, `format` / `format_check`, doctest and death-test harnesses, `config.hpp` with
   `BYTEE_PLATFORM_ASSERT`, `error.hpp` (`Result`, `make_error`), ByteMath from the sibling directory or fetched, CI.
 - [ ] **Step 2 — Events and input.** `ids.hpp`, `key.hpp`, `event.hpp`, `input.hpp`: keyboard, mouse and gamepad state

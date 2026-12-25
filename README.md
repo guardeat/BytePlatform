@@ -5,7 +5,14 @@ gamepads as plain data, independent of any renderer or game. The implementation 
 links `bytee::platform_glfw` (GLFW) or `bytee::platform_fake` (scripted, for tests). The API depends only on
 [ByteMath](https://github.com/guardeat/ByteMath).
 
-**Status:** design (Step 0). There is no code yet.
+**Status:** in development; the build system stands, windows and input are not there yet (see the plan).
+
+## Build and test
+```sh
+cmake --preset debug && cmake --build --preset debug && ctest --preset debug      # presets: debug release asan tsan
+```
+Requirements: CMake 3.25+ and a C++23 compiler with `std::expected` (Apple Clang 16+, Clang 17+, GCC 13+, MSVC 2022
+17.6+). ByteMath is fetched, or taken from a `ByteMath` directory next to BytePlatform.
 
 - Rules: [`CLAUDE.md`](CLAUDE.md)
 - Design: [`docs/architecture.md`](docs/architecture.md)
