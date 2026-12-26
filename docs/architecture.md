@@ -48,7 +48,7 @@ front/                every Platform and Window function, written once, compiled
                       engine.hpp, the functions an implementation supplies
 glfw/                 bytee::platform_glfw: the engine functions on GLFW, private headers
 scripted/             bytee::platform_scripted: the engine functions; include/bytee/platform/scripted.hpp
-samples/              01_input_viewer, 02_render_window (the only users of ByteRender)
+samples/              01_input_viewer; 02_render_window (the only user of ByteRender); imgui/, Dear ImGui fed from events
 tests/                doctest tests (contract tests run against each implementation), death tests, allocation tests
 ```
 
@@ -280,6 +280,9 @@ input logic alone no platform is needed: tests build an `Event` array and call `
   death tests for the asserts; zero-allocation tests for `poll`, `events` and `Input::update`.
 - What a headless test cannot see (real keyboards, HiDPI screens, capture, gamepads) is checked by hand with
   `01_input_viewer`, and the step's commit says on which system.
-- Samples: ByteRender and Dear ImGui are used by `02_render_window` only. ImGui is fed from `Event` by a small bridge in
-  the sample instead of its GLFW backend: no `GLFWwindow*` leaves the library, and the bridge shows whether the events
-  are complete.
+- Samples: ByteRender is used by `02_render_window` only, a pinned commit of it (or `BYTEE_PLATFORM_BYTERENDER_DIR`), so
+  that work going on in a sibling checkout does not reach our builds. CI leaves this sample out
+  (`BYTEE_PLATFORM_BUILD_RENDER_SAMPLE=OFF`).
+- Dear ImGui is fed from `Event` by a small bridge (`samples/imgui`) instead of its GLFW backend: no `GLFWwindow*` leaves
+  the library, and the bridge shows whether the events are complete. It is tested on scripted windows. Found missing:
+  the cursor leaving the window, cursor shapes, the clipboard (roadmap, Later).

@@ -52,6 +52,14 @@ if(BYTEE_PLATFORM_BUILD_GLFW)
     target_include_directories(bytee_platform_glfw_tests PRIVATE "${PROJECT_SOURCE_DIR}/glfw")
 endif()
 
+# The samples' Dear ImGui bridge, on scripted windows.
+if(TARGET bytee_platform_sample_imgui)
+    bytee_platform_add_test_executable(bytee_platform_sample_tests
+        SOURCES samples/test_imgui_bridge.cpp
+        LIBRARIES bytee_platform_sample_imgui bytee::platform_scripted
+    )
+endif()
+
 # Zero-allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of
 # their own; the replacement is added outside the per-file ctest entries.
 bytee_platform_add_test_executable(bytee_platform_scripted_allocation_tests
