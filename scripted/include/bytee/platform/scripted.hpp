@@ -36,6 +36,12 @@ void set_focused(Window& window, bool focused);
 // A minimized window has no framebuffer (as on Windows) and no keyboard; restored, it has both again.
 void set_minimized(Window& window, bool minimized);
 
+// Another monitor, after the others (points; the scale positive, asserted). A platform starts with one of 1920 x 1080
+// at scale 1; it is also the one a window is on, unless fullscreen on another.
+MonitorId connect_monitor(Platform& platform, Size size, float scale = 1.0f);
+// Windows that cover it keep its size until they leave fullscreen.
+void disconnect_monitor(Platform& platform, MonitorId monitor);
+
 [[nodiscard]] std::string_view title(const Window& window) noexcept;
 [[nodiscard]] bool is_visible(const Window& window) noexcept;
 [[nodiscard]] std::uint32_t wake_count(const Platform& platform) noexcept;

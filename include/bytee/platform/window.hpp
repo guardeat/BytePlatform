@@ -3,12 +3,14 @@
 // Window: one window of the operating system. Created by Platform::create_window; declared here once and defined by the
 // implementation library a program links (docs/architecture.md §4).
 
+#include <bytee/platform/error.hpp>
 #include <bytee/platform/ids.hpp>
 #include <bytee/platform/native_handle.hpp>
 #include <bytee/platform/size.hpp>
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string_view>
 
 namespace bytee::platform {
@@ -59,7 +61,16 @@ public:
     void cancel_close() noexcept;
 
     void set_title(std::string_view title); // UTF-8
-    void set_visible(bool visible);
+    void set_visible(bool visible);         // hiding a fullscreen window ends its fullscreen
+
+    // Covers a monitor (none given: the one the window is on) without borders and without changing its resolution, and
+    // shows a hidden window. The new size() may arrive only with a later poll. Some systems minimize the window when
+    // the focus goes elsewhere. If the monitor is disconnected, the system moves the window, and leaving still brings
+    // its old size back.
+    // Unavailable: that monitor is not connected.
+    [[nodiscard]] Result<void> enter_fullscreen(std::optional<MonitorId> monitor = std::nullopt);
+    void leave_fullscreen(); // back to the size and place it had
+    [[nodiscard]] bool is_fullscreen() const noexcept;
 
     // A captured cursor is hidden and not limited by the window or the screen: mouse look with Mouse::motion.
     void set_cursor_captured(bool captured);

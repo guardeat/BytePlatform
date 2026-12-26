@@ -142,3 +142,44 @@ TEST_CASE("The script sees what the program did") {
     scene.platform.wake();
     CHECK(scripted::wake_count(scene.platform) == 1);
 }
+
+TEST_CASE("A window covers another monitor with its scale, and gets its own back") {
+    Scene scene = make_scene();
+    const Size windowed = scene.window.size();
+    const Size size{.width = 1512, .height = 982};
+    const platform::MonitorId second = scripted::connect_monitor(scene.platform, size, 2.0f);
+    CHECK(scene.platform.monitors().back().id == second);
+
+    REQUIRE(scene.window.enter_fullscreen(second).has_value());
+    CHECK(scene.window.size() == size);
+    CHECK(scene.window.framebuffer_size() == Size{.width = 3024, .height = 1964});
+    CHECK(scene.window.content_scale() == 2.0f);
+
+    REQUIRE(scene.window.enter_fullscreen(scene.platform.monitors().front().id).has_value()); // from one to another
+    CHECK(scene.window.content_scale() == 1.0f);
+
+    scene.window.leave_fullscreen();
+    CHECK(scene.window.size() == windowed);
+    CHECK(scene.window.framebuffer_size() == windowed);
+}
+
+TEST_CASE("A window whose monitor is disconnected gets its size back when it leaves fullscreen") {
+    Scene scene = make_scene();
+    const Size windowed = scene.window.size();
+    const platform::MonitorId second = scripted::connect_monitor(scene.platform, {.width = 800, .height = 600});
+    REQUIRE(scene.window.enter_fullscreen(second).has_value());
+    scripted::disconnect_monitor(scene.platform, second);
+    CHECK_FALSE(scene.window.enter_fullscreen(second).has_value());
+    CHECK(scene.window.is_fullscreen());
+    scene.window.leave_fullscreen();
+    CHECK(scene.window.size() == windowed);
+}
+
+TEST_CASE("Without any monitor there is no fullscreen") {
+    Scene scene = make_scene();
+    scripted::disconnect_monitor(scene.platform, scene.platform.monitors().front().id);
+    CHECK(scene.platform.monitors().empty());
+    const platform::Result<void> entered = scene.window.enter_fullscreen();
+    REQUIRE_FALSE(entered.has_value());
+    CHECK(entered.error().code == platform::ErrorCode::Unavailable);
+}

@@ -21,13 +21,14 @@ endfunction()
 
 # The API on its own: errors, the assert macro, ids, events, input.
 bytee_platform_add_test_executable(bytee_platform_api_tests
-    SOURCES test_config.cpp test_config_disabled.cpp test_error.cpp test_event_queue.cpp test_gamepad.cpp
-            test_ids.cpp test_input.cpp test_key.cpp
+    SOURCES test_config.cpp test_config_disabled.cpp test_error.cpp test_event_queue.cpp test_frame_clock.cpp
+            test_gamepad.cpp test_ids.cpp test_input.cpp test_key.cpp
     LIBRARIES bytee::platform
 )
 
 # Contract tests: behaviour every implementation must have, compiled once per implementation.
 set(bytee_platform_contract_tests
+    contract/test_fullscreen.cpp
     contract/test_platform.cpp
     contract/test_windows.cpp
 )
@@ -90,6 +91,7 @@ bytee_platform_add_death_case(assert_failure
 # The API's asserts (on in Debug presets, or with BYTEE_PLATFORM_ASSERTS=ON).
 if(BYTEE_PLATFORM_ASSERTS STREQUAL "ON" OR (BYTEE_PLATFORM_ASSERTS STREQUAL "AUTO" AND CMAKE_BUILD_TYPE MATCHES "^(Debug|)$"))
     bytee_platform_add_death_case(dead_zone_radius "message:   dead zone radius 1 is not in [[]0, 1[)]")
+    bytee_platform_add_death_case(frame_clock_limit "message:   longest frame of 0 s: must be finite and positive")
     bytee_platform_add_death_case(platform_before_window
         "message:   the platform is destroyed before 1 of its windows")
     bytee_platform_add_death_case(poll_on_another_thread

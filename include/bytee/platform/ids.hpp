@@ -1,7 +1,8 @@
 #pragma once
 
-// Strong ids for what events name: windows and gamepads. Every window opened and every gamepad connected gets a new id;
-// ids are never reused, so an old id never names something newer. A default-constructed id is invalid.
+// Strong ids for what events name: windows and gamepads, and for monitors. Every window opened and every gamepad or
+// monitor connected gets a new id; ids are never reused, so an old id never names something newer. A
+// default-constructed id is invalid.
 
 #include <compare>
 #include <cstdint>
@@ -28,8 +29,10 @@ public:
 
 struct WindowTag {};
 struct GamepadTag {};
+struct MonitorTag {};
 
 using WindowId = Id<WindowTag>;
 using GamepadId = Id<GamepadTag>;
+using MonitorId = Id<MonitorTag>;
 
 } // namespace bytee::platform

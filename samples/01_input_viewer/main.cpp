@@ -1,6 +1,7 @@
 // Prints what a platform reports: keys, text, the mouse, gamepads, and what happens to the window. The mouse's position
 // is in the title, not among the lines. A click captures the cursor, Escape frees it, and Escape again ends the
 // program.
+// Alt+Enter goes to fullscreen and back.
 //
 //   01_input_viewer [--headless] [--frames N]
 
@@ -14,6 +15,7 @@
 #include <format>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace platform = bytee::platform;
@@ -65,7 +67,26 @@ void show_mouse(platform::Window& window, const platform::Mouse& mouse) {
     }
 }
 
+void print(const platform::Monitor& monitor) {
+    std::puts(std::format("monitor: {}, {} x {} points, scale {}, {} Hz", monitor.name, monitor.size.width,
+                          monitor.size.height, monitor.scale,
+                          monitor.refresh_rate ? std::to_string(*monitor.refresh_rate) : "unknown")
+                  .c_str());
+}
+
+void toggle_fullscreen(platform::Window& window) {
+    if (window.is_fullscreen()) {
+        window.leave_fullscreen();
+    } else if (const platform::Result<void> entered = window.enter_fullscreen(); !entered) {
+        std::fprintf(stderr, "%s\n", entered.error().message.c_str());
+    }
+}
+
 void control(platform::Window& window, const platform::Input& input) {
+    const bool alt = input.keyboard.down(platform::Key::LeftAlt) || input.keyboard.down(platform::Key::RightAlt);
+    if (alt && input.keyboard.pressed(platform::Key::Enter)) {
+        toggle_fullscreen(window);
+    }
     if (input.mouse.pressed(platform::MouseButton::Left)) {
         window.set_cursor_captured(true);
     }
@@ -96,6 +117,9 @@ int main(int argc, char** argv) {
         return fail(window.error());
     }
 
+    for (const platform::Monitor& monitor : platform->monitors()) {
+        print(monitor);
+    }
     platform::Input input;
     for (std::uint32_t frame = 0; !window->should_close() && frame != options->frames; ++frame) {
         platform->wait_for(0.02f); // nothing to draw: sleep until something happens; gamepads do not wake us up

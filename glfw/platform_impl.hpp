@@ -3,13 +3,17 @@
 // Private to bytee::platform_glfw: what a Platform and a Window are made of (docs/architecture.md §10).
 
 #include "cursor_tracker.hpp"
+#include "fullscreen.hpp"
 #include "gamepads.hpp"
 #include "glfw.hpp"
 #include "session.hpp"
 
 #include <bytee/platform/detail/platform_core.hpp>
 #include <bytee/platform/native_handle.hpp>
+#include <bytee/platform/size.hpp>
 
+#include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <utility>
 
@@ -36,6 +40,7 @@ struct WindowImpl {
     NativeHandle native;
     WindowCore core;
     CursorTracker cursor;
+    WindowedState windowed; // set when it becomes fullscreen
 
     WindowImpl(PlatformImpl& platform, WindowId id, GlfwWindow window);
     WindowImpl(const WindowImpl&) = delete;
@@ -46,6 +51,14 @@ struct WindowImpl {
 [[nodiscard]] inline WindowImpl& impl_of(GLFWwindow* window) noexcept {
     return *static_cast<WindowImpl*>(glfwGetWindowUserPointer(window));
 }
+
+[[nodiscard]] inline Size to_size(int width, int height) noexcept {
+    return {.width = static_cast<std::uint32_t>(std::max(width, 0)),
+            .height = static_cast<std::uint32_t>(std::max(height, 0))};
+}
+
+// Reports the size and the framebuffer that GLFW knows now (engine_window.cpp).
+void report_current_size(WindowImpl& impl) noexcept;
 
 // Keyboard, text and mouse callbacks (input_callbacks.cpp).
 void set_input_callbacks(GLFWwindow* window) noexcept;

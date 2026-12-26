@@ -71,6 +71,10 @@ Result<Window> Platform::create_window(const WindowDesc& desc) {
         .transform([](std::unique_ptr<detail::WindowImpl> window) { return Window{std::move(window)}; });
 }
 
+std::vector<Monitor> Platform::monitors() const {
+    return detail::engine::monitors(checked(impl_));
+}
+
 void Platform::poll() {
     detail::PlatformImpl& impl = checked(impl_);
     detail::engine::poll(impl);

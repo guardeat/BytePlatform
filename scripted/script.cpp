@@ -8,6 +8,7 @@
 
 #include <cmath>
 #include <variant>
+#include <vector>
 
 namespace bytee::platform::scripted {
 
@@ -18,19 +19,6 @@ using detail::ImplAccess;
 template <class... Kinds_>
 bool is_any_of(const Event& event) noexcept {
     return (std::holds_alternative<Kinds_>(event) || ...);
-}
-
-// The size in pixels of a framebuffer for `size` points.
-Size scaled(Size size, float scale) noexcept {
-    const auto pixels = [scale](std::uint32_t points) {
-        return static_cast<std::uint32_t>(std::lround(static_cast<float>(points) * scale));
-    };
-    return {.width = pixels(size.width), .height = pixels(size.height)};
-}
-
-// Reports `size` with the framebuffer that belongs to the window's scale and to whether it is minimized.
-void report_size(detail::WindowCore& core, Size size) noexcept {
-    core.report_size(size, core.state().minimized ? Size{} : scaled(size, core.state().scale));
 }
 
 } // namespace
@@ -48,14 +36,14 @@ void click_close(Window& window) {
 }
 
 void resize(Window& window, Size size) {
-    report_size(ImplAccess::get(window).core, size);
+    ImplAccess::get(window).report_size(size);
 }
 
 void set_content_scale(Window& window, float scale) {
     BYTEE_PLATFORM_ASSERT(std::isfinite(scale) && scale > 0.0f, "set_content_scale: {} is not positive", scale);
-    detail::WindowCore& core = ImplAccess::get(window).core;
-    core.report_scale(scale);
-    report_size(core, core.state().size);
+    detail::WindowImpl& impl = ImplAccess::get(window);
+    impl.core.report_scale(scale);
+    impl.report_size(impl.core.state().size);
 }
 
 void set_focused(Window& window, bool focused) {
@@ -68,13 +56,23 @@ void set_focused(Window& window, bool focused) {
 }
 
 void set_minimized(Window& window, bool minimized) {
-    detail::WindowCore& core = ImplAccess::get(window).core;
-    if (minimized == core.state().minimized) {
+    detail::WindowImpl& impl = ImplAccess::get(window);
+    if (minimized == impl.core.state().minimized) {
         return;
     }
-    core.report_minimized(minimized);
-    report_size(core, core.state().size);
+    impl.core.report_minimized(minimized);
+    impl.report_size(impl.core.state().size);
     set_focused(window, !minimized);
+}
+
+MonitorId connect_monitor(Platform& platform, Size size, float scale) {
+    BYTEE_PLATFORM_ASSERT(std::isfinite(scale) && scale > 0.0f, "connect_monitor: scale {} is not positive", scale);
+    return ImplAccess::get(platform).connect_monitor(size, scale);
+}
+
+void disconnect_monitor(Platform& platform, MonitorId monitor) {
+    std::erase_if(ImplAccess::get(platform).monitors,
+                  [monitor](const Monitor& connected) { return connected.id == monitor; });
 }
 
 std::string_view title(const Window& window) noexcept {

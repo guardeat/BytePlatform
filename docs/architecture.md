@@ -28,9 +28,10 @@ include/bytee/platform/
   bytee_platform.hpp  umbrella header
   config.hpp          BYTEE_PLATFORM_ASSERT and build switches
   error.hpp           ErrorCode, Error, Result<T>, make_error
-  ids.hpp             WindowId, GamepadId
+  ids.hpp             WindowId, GamepadId, MonitorId
   key.hpp             Key, MouseButton, GamepadButton, GamepadStick, GamepadTrigger
   size.hpp            Size
+  monitor.hpp         Monitor
   event.hpp           the event structs, Event (std::variant)
   keyboard.hpp        Keyboard
   mouse.hpp           Mouse
@@ -134,6 +135,11 @@ while (!window->should_close()) {
   `is_focused()`, `is_minimized()`, `set_title()`, `id()`.
 - `set_cursor_captured(bool)` hides the cursor and removes its limits, with raw motion where the system has it. This is
   a property of the window, not of the input. Changing it never produces a jump in the mouse motion.
+- **Fullscreen** is borderless: `enter_fullscreen(monitor)` covers a monitor (none given: the one the window is on) in
+  the resolution it has, `leave_fullscreen()` goes back to the size and place before, `is_fullscreen()` tells. It
+  returns `Unavailable` for a monitor that is not connected. A hidden window is shown by it, and hiding a fullscreen
+  window ends it. The new size comes as `WindowResized`, like any other. If the monitor is unplugged, the system moves
+  the window; leaving still brings the old size back.
 - `native_handle()` returns what a renderer presents to, without window-system types:
   ```cpp
   struct MetalHandle { void* layer; };                      // CAMetalLayer*
@@ -145,6 +151,10 @@ while (!window->should_close()) {
   ```
   ByteRender's `rhi::NativeWindow` has the same cases; the application converts with one `std::visit`, so neither
   library knows the other. On macOS the window owns the layer and keeps its `contentsScale` right.
+
+**Monitors.** `Platform::monitors()` lists the connected ones as values, the primary one first: `MonitorId`, name, size in
+points, scale, refresh rate. A monitor keeps its id while it is connected and gets a new one when plugged in again. There
+is no event for it: a settings menu lists them when it opens.
 
 ## 7. Events
 `Event` is a `std::variant` of small trivially copyable structs; window, keyboard, mouse and text events carry their
@@ -219,6 +229,12 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
 - **Mouse motion** is the difference of GLFW's cursor positions (`CursorTracker`). It starts anew where the cursor comes
   back into the window and where capturing or freeing it puts it, so it never jumps.
 - Horizontal scrolling is negated: GLFW's is positive to the left.
+- **Fullscreen** is `glfwSetWindowMonitor` with the monitor's current video mode, which changes no resolution. GLFW
+  minimizes such a window when it loses the focus (its default). **Not on macOS:** GLFW lists no Retina modes and would
+  switch to the nearest one it knows (seen: 1512 x 982 at scale 2 became 1920 x 1200 at scale 1). There the window
+  loses its borders and covers the screen, above the menu bar and the Dock while it has the focus. The green button is
+  the system's own fullscreen: only a `WindowResized` for us.
+- A monitor's id is kept in its GLFW user pointer, which lives as long as the monitor is connected.
 - `GLFW_COCOA_CHDIR_RESOURCES` is off: opening a window must not change the working directory.
 - `headless` uses GLFW's null platform, so the real implementation runs in CI without a display: the contract tests, and
   `tests/glfw/`, which resizes, minimizes and focuses the GLFW windows behind the API and gets the real callbacks. The
@@ -232,9 +248,10 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
   drawing.
 
 ## 11. Scripted implementation (`bytee::platform_scripted`)
-`<bytee/platform/scripted.hpp>` pushes input events for the next poll, does to windows what a user would (closing, resizing,
-scaling, focusing, minimizing; each with its events) and reports what the program did (title, visibility, wakes). One
-window at a time has the focus, waiting never sleeps, and several scripted platforms may be alive at once.
+`<bytee/platform/scripted.hpp>` pushes input events for the next poll, does to windows what a user would (closing,
+resizing, scaling, focusing, minimizing; each with its events), connects and disconnects monitors, and reports what the
+program did (title, visibility, wakes). One window at a time has the focus, waiting never sleeps, and several scripted
+platforms may be alive at once.
 Pushed events pass through the same queue, so downstream tests exercise the real order, capacity and input rules. For
 input logic alone no platform is needed: tests build an `Event` array and call `Input::update`.
 

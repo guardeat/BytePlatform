@@ -16,11 +16,13 @@
 
 #include <bytee/platform/error.hpp>
 #include <bytee/platform/event.hpp>
+#include <bytee/platform/monitor.hpp>
 #include <bytee/platform/window.hpp>
 
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <vector>
 
 namespace bytee::platform {
 
@@ -56,6 +58,9 @@ public:
 
     // InvalidArgument: a size out of range. SystemFailure: the system refused.
     [[nodiscard]] Result<Window> create_window(const WindowDesc& desc = {});
+
+    // The connected monitors, the primary one first; empty without any. Allocates: for settings menus, not every frame.
+    [[nodiscard]] std::vector<Monitor> monitors() const;
 
     // Collects what happened since the last poll or wait: events() lists it, and windows report it.
     void poll();

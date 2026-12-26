@@ -3,21 +3,22 @@
 bytee_platform_fetch_glfw()
 
 if(APPLE)
-    set(native_source native_macos.mm) # OBJCXX is enabled by the top-level CMakeLists
+    set(system_sources native_macos.mm fullscreen_macos.mm) # OBJCXX is enabled by the top-level CMakeLists
 elseif(WIN32)
-    set(native_source native_win32.cpp)
+    set(system_sources native_win32.cpp fullscreen.cpp)
 else()
-    set(native_source native_linux.cpp) # X11 and Wayland, chosen by GLFW at run time
+    set(system_sources native_linux.cpp fullscreen.cpp) # X11 and Wayland, chosen by GLFW at run time
 endif()
 
 add_library(bytee_platform_glfw STATIC
     engine_platform.cpp
+    engine_monitors.cpp
     engine_window.cpp
     gamepads.cpp
     input_callbacks.cpp
     key_map.cpp
     session.cpp
-    ${native_source}
+    ${system_sources}
 )
 add_library(bytee::platform_glfw ALIAS bytee_platform_glfw)
 target_link_libraries(bytee_platform_glfw PUBLIC bytee::platform PRIVATE glfw)

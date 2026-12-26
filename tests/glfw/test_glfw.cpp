@@ -7,6 +7,7 @@
 
 #include <filesystem>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace platform = bytee::platform;
@@ -85,4 +86,21 @@ TEST_CASE("Capturing the cursor sets GLFW's cursor mode") {
     CHECK(glfwGetInputMode(scene.glfw(), GLFW_CURSOR) == GLFW_CURSOR_DISABLED);
     scene.window.set_cursor_captured(false);
     CHECK(glfwGetInputMode(scene.glfw(), GLFW_CURSOR) == GLFW_CURSOR_NORMAL);
+}
+
+TEST_CASE("Leaving fullscreen puts the window back as it was") {
+    Scene scene;
+    const auto position = [&scene] {
+        std::pair<int, int> result;
+        glfwGetWindowPos(scene.glfw(), &result.first, &result.second);
+        return result;
+    };
+    glfwSetWindowPos(scene.glfw(), 120, 90);
+    REQUIRE(scene.window.enter_fullscreen().has_value());
+    CHECK(position() == std::pair{0, 0});
+    scene.window.leave_fullscreen();
+    CHECK(position() == std::pair{120, 90});
+    CHECK(glfwGetWindowMonitor(scene.glfw()) == nullptr);
+    CHECK(glfwGetWindowAttrib(scene.glfw(), GLFW_DECORATED) == GLFW_TRUE);
+    CHECK(glfwGetWindowAttrib(scene.glfw(), GLFW_RESIZABLE) == GLFW_TRUE);
 }

@@ -80,7 +80,30 @@ void Window::set_title(std::string_view title) {
 }
 
 void Window::set_visible(bool visible) {
+    if (!visible) {
+        leave_fullscreen();
+    }
     detail::engine::set_visible(checked(impl_), visible);
+}
+
+Result<void> Window::enter_fullscreen(std::optional<MonitorId> monitor) {
+    detail::WindowImpl& impl = checked(impl_);
+    if (impl.core.fullscreen && !monitor) { // it covers the one it is on
+        return {};
+    }
+    return detail::engine::enter_fullscreen(impl, monitor).transform([&impl] { impl.core.fullscreen = true; });
+}
+
+void Window::leave_fullscreen() {
+    detail::WindowImpl& impl = checked(impl_);
+    if (impl.core.fullscreen) {
+        impl.core.fullscreen = false;
+        detail::engine::leave_fullscreen(impl);
+    }
+}
+
+bool Window::is_fullscreen() const noexcept {
+    return checked(impl_).core.fullscreen;
 }
 
 void Window::set_cursor_captured(bool captured) {

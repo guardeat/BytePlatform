@@ -36,6 +36,7 @@ bytee_platform_add_bytemath()
 # and its windows; docs/architecture.md §4).
 add_library(bytee_platform STATIC
     src/error.cpp
+    src/frame_clock.cpp
     src/gamepad.cpp
     src/input.cpp
     src/key.cpp

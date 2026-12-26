@@ -19,6 +19,7 @@ struct PlatformCore {
     std::thread::id thread = std::this_thread::get_id(); // the one everything but wake is called on
     std::uint32_t last_window_id = 0;
     std::uint32_t last_gamepad_id = 0;
+    std::uint32_t last_monitor_id = 0;
     std::uint32_t window_count = 0; // alive
 
     explicit PlatformCore(const PlatformDesc& desc)
@@ -26,6 +27,7 @@ struct PlatformCore {
 
     [[nodiscard]] WindowId next_window_id() noexcept { return WindowId{++last_window_id}; }
     [[nodiscard]] GamepadId next_gamepad_id() noexcept { return GamepadId{++last_gamepad_id}; }
+    [[nodiscard]] MonitorId next_monitor_id() noexcept { return MonitorId{++last_monitor_id}; }
 
     void assert_thread() const noexcept {
         BYTEE_PLATFORM_ASSERT(std::this_thread::get_id() == thread,
@@ -53,6 +55,7 @@ private:
 
 public:
     bool cursor_captured = false;
+    bool fullscreen = false;
 
     // `state`: as the window was opened, without events. Not focused yet: getting the focus is reported.
     WindowCore(PlatformCore& platform, WindowId id, const WindowState& state) noexcept

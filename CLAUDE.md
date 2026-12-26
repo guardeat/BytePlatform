@@ -68,6 +68,8 @@ performance — none optional.**
 | frame | from one `Input::begin_frame` to the next |
 | key | a physical key, named by its place on a US keyboard (`Key`); typed characters are *text* |
 | capture | the cursor is hidden and unlimited by the window: mouse look |
+| monitor | a screen the system knows (`Monitor`), named by its `MonitorId` while connected |
+| fullscreen | a window that covers a monitor, without borders and without changing its resolution |
 | points / pixels | the units of window sizes and the cursor / of the framebuffer (they differ on HiDPI screens) |
 | native handle | what a renderer needs to present to a window (`NativeHandle`) |
 | implementation | what is behind the API (`bytee::platform_glfw`, `bytee::platform_scripted`) |

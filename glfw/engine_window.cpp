@@ -5,18 +5,12 @@
 #include "native.hpp"
 #include "platform_impl.hpp"
 
-#include <algorithm>
-#include <cstdint>
+#include <format>
 #include <string>
 
 namespace bytee::platform::detail {
 
 namespace {
-
-Size to_size(int width, int height) noexcept {
-    return {.width = static_cast<std::uint32_t>(std::max(width, 0)),
-            .height = static_cast<std::uint32_t>(std::max(height, 0))};
-}
 
 Size window_size(GLFWwindow* window) noexcept {
     int width = 0;
@@ -40,7 +34,7 @@ float content_scale(GLFWwindow* window) noexcept {
 
 // GLFW reports the two sizes one after the other; reading both each time makes one event of them.
 void on_size(GLFWwindow* window, int, int) {
-    impl_of(window).core.report_size(window_size(window), framebuffer_size(window));
+    report_current_size(impl_of(window));
 }
 
 void on_content_scale(GLFWwindow* window, float scale, float) {
@@ -50,7 +44,11 @@ void on_content_scale(GLFWwindow* window, float scale, float) {
 }
 
 void on_focus(GLFWwindow* window, int focused) {
-    impl_of(window).core.report_focused(focused == GLFW_TRUE);
+    WindowImpl& impl = impl_of(window);
+    if (impl.core.fullscreen) {
+        update_covering(window, focused == GLFW_TRUE);
+    }
+    impl.core.report_focused(focused == GLFW_TRUE);
 }
 
 void on_iconify(GLFWwindow* window, int iconified) {
@@ -88,6 +86,10 @@ WindowImpl::WindowImpl(PlatformImpl& platform, WindowId id, GlfwWindow window)
     set_input_callbacks(handle.get());
     // Some systems give the focus while the window is created, before there was a callback to tell.
     core.report_focused(glfwGetWindowAttrib(handle.get(), GLFW_FOCUSED) == GLFW_TRUE);
+}
+
+void report_current_size(WindowImpl& impl) noexcept {
+    impl.core.report_size(window_size(impl.handle.get()), framebuffer_size(impl.handle.get()));
 }
 
 namespace engine {
