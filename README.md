@@ -5,7 +5,8 @@ gamepads as plain data, independent of any renderer or game. The implementation 
 links `bytee::platform_glfw` (GLFW) or `bytee::platform_scripted` (for tests, which script what happens). The API
 depends only on [ByteMath](https://github.com/guardeat/ByteMath).
 
-**Status:** in development; windows, keyboard, mouse and text work (GLFW); gamepads follow (see the plan).
+**Status:** in development; windows, keyboard, mouse, text and gamepads work (GLFW); fullscreen, monitors and
+the rendering sample follow (see the plan).
 
 ## Build and test
 ```sh

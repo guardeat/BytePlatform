@@ -141,6 +141,43 @@ std::string_view to_string(MouseButton button) noexcept {
     return "unknown mouse button";
 }
 
+std::string_view to_string(GamepadButton button) noexcept {
+    switch (button) {
+        BYTEE_PLATFORM_NAME(GamepadButton, South);
+        BYTEE_PLATFORM_NAME(GamepadButton, East);
+        BYTEE_PLATFORM_NAME(GamepadButton, West);
+        BYTEE_PLATFORM_NAME(GamepadButton, North);
+        BYTEE_PLATFORM_NAME(GamepadButton, LeftShoulder);
+        BYTEE_PLATFORM_NAME(GamepadButton, RightShoulder);
+        BYTEE_PLATFORM_NAME(GamepadButton, Back);
+        BYTEE_PLATFORM_NAME(GamepadButton, Start);
+        BYTEE_PLATFORM_NAME(GamepadButton, Guide);
+        BYTEE_PLATFORM_NAME(GamepadButton, LeftStick);
+        BYTEE_PLATFORM_NAME(GamepadButton, RightStick);
+        BYTEE_PLATFORM_NAME(GamepadButton, DpadUp);
+        BYTEE_PLATFORM_NAME(GamepadButton, DpadRight);
+        BYTEE_PLATFORM_NAME(GamepadButton, DpadDown);
+        BYTEE_PLATFORM_NAME(GamepadButton, DpadLeft);
+    }
+    return "unknown gamepad button";
+}
+
+std::string_view to_string(GamepadStick stick) noexcept {
+    switch (stick) {
+        BYTEE_PLATFORM_NAME(GamepadStick, Left);
+        BYTEE_PLATFORM_NAME(GamepadStick, Right);
+    }
+    return "unknown stick";
+}
+
+std::string_view to_string(GamepadTrigger trigger) noexcept {
+    switch (trigger) {
+        BYTEE_PLATFORM_NAME(GamepadTrigger, Left);
+        BYTEE_PLATFORM_NAME(GamepadTrigger, Right);
+    }
+    return "unknown trigger";
+}
+
 #undef BYTEE_PLATFORM_NAME
 
 } // namespace bytee::platform

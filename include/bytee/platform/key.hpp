@@ -77,5 +77,8 @@ inline constexpr std::size_t k_gamepad_trigger_count = std::to_underlying(Gamepa
 // The enumerator's name ("LeftShift"): for logs and settings, not translated.
 [[nodiscard]] std::string_view to_string(Key key) noexcept;
 [[nodiscard]] std::string_view to_string(MouseButton button) noexcept;
+[[nodiscard]] std::string_view to_string(GamepadButton button) noexcept;
+[[nodiscard]] std::string_view to_string(GamepadStick stick) noexcept;
+[[nodiscard]] std::string_view to_string(GamepadTrigger trigger) noexcept;
 
 } // namespace bytee::platform

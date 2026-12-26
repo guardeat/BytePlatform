@@ -72,12 +72,26 @@ struct ToText {
         return std::format("mouse scrolled: {}, {}", event.scroll.x, event.scroll.y);
     }
 
-    std::string operator()(const platform::GamepadConnected&) const { return "gamepad: connected"; }
-    std::string operator()(const platform::GamepadDisconnected&) const { return "gamepad: disconnected"; }
-    std::string operator()(const platform::GamepadButtonPressed&) const { return "gamepad: button pressed"; }
-    std::string operator()(const platform::GamepadButtonReleased&) const { return "gamepad: button released"; }
-    std::string operator()(const platform::GamepadStickMoved&) const { return "gamepad: stick moved"; }
-    std::string operator()(const platform::GamepadTriggerMoved&) const { return "gamepad: trigger moved"; }
+    std::string operator()(const platform::GamepadConnected& event) const {
+        return std::format("gamepad {}: connected", event.gamepad.value());
+    }
+    std::string operator()(const platform::GamepadDisconnected& event) const {
+        return std::format("gamepad {}: disconnected", event.gamepad.value());
+    }
+    std::string operator()(const platform::GamepadButtonPressed& event) const {
+        return std::format("gamepad {}: pressed {}", event.gamepad.value(), platform::to_string(event.button));
+    }
+    std::string operator()(const platform::GamepadButtonReleased& event) const {
+        return std::format("gamepad {}: released {}", event.gamepad.value(), platform::to_string(event.button));
+    }
+    std::string operator()(const platform::GamepadStickMoved& event) const {
+        return std::format("gamepad {}: {} stick at {:.2f}, {:.2f}", event.gamepad.value(),
+                           platform::to_string(event.stick), event.position.x, event.position.y);
+    }
+    std::string operator()(const platform::GamepadTriggerMoved& event) const {
+        return std::format("gamepad {}: {} trigger at {:.2f}", event.gamepad.value(),
+                           platform::to_string(event.trigger), event.position);
+    }
 
     std::string operator()(const platform::EventsLost& event) const {
         return std::format("{} events lost", event.count);

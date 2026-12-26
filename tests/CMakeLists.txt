@@ -41,6 +41,7 @@ bytee_platform_add_test_executable(bytee_platform_scripted_tests
 if(BYTEE_PLATFORM_BUILD_GLFW)
     bytee_platform_add_test_executable(bytee_platform_glfw_tests
         SOURCES ${bytee_platform_contract_tests}
+                glfw/test_gamepads.cpp
                 glfw/test_glfw.cpp
                 glfw/test_input.cpp
                 glfw/test_key_map.cpp

@@ -160,7 +160,7 @@ while (!window->should_close()) {
 
 - **Keys are places, text is characters.** `Key::W` is the key right of Q's place on a US keyboard, whatever is printed
   on it, so WASD works on every layout. Text fields read `TextEntered`, never keys.
-- `to_string(Key)` names keys for logs and settings (the enumerator's name).
+- `to_string` names keys, buttons, sticks and triggers for logs and settings (the enumerator's name).
 - Keys we have no name for: `key` is `std::optional<Key>`, empty for them, next to the system's `scancode`.
 - `TextEntered` carries one code point, so events own no memory. Longer text is several events.
 
@@ -214,7 +214,8 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
 - Callbacks reach their `WindowImpl` through GLFW's window user pointer and only append to the event queue. No error
   callback is installed: failures read `glfwGetError` into the returned `Error`.
 - Gamepads are read on every poll (GLFW has no callbacks for their buttons) and compared with the last poll; the
-  differences become events. A press and release between two polls is therefore missed — a GLFW limit.
+  differences become events (`GamepadSlot`). GLFW's limits: a press and release between two polls is missed, gamepads do
+  not end a wait, and devices it does not know as gamepads (flight sticks, wheels) are left out.
 - **Mouse motion** is the difference of GLFW's cursor positions (`CursorTracker`). It starts anew where the cursor comes
   back into the window and where capturing or freeing it puts it, so it never jumps.
 - Horizontal scrolling is negated: GLFW's is positive to the left.

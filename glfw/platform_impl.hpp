@@ -3,6 +3,7 @@
 // Private to bytee::platform_glfw: what a Platform and a Window are made of (docs/architecture.md §10).
 
 #include "cursor_tracker.hpp"
+#include "gamepads.hpp"
 #include "glfw.hpp"
 #include "session.hpp"
 
@@ -17,6 +18,7 @@ namespace bytee::platform::detail {
 struct PlatformImpl {
     GlfwSession session; // first: windows and events need it
     PlatformCore core;
+    GamepadSlots gamepads;
 
     PlatformImpl(GlfwSession glfw, const PlatformDesc& desc)
         : session(std::move(glfw))

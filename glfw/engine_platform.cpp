@@ -11,16 +11,18 @@ Result<std::unique_ptr<PlatformImpl>> create_platform(const PlatformDesc& desc) 
     });
 }
 
-void poll(PlatformImpl&) {
+void poll(PlatformImpl& impl) {
     glfwPollEvents();
+    impl.gamepads.poll(impl.core);
 }
 
-void wait(PlatformImpl&, std::optional<float> seconds) {
+void wait(PlatformImpl& impl, std::optional<float> seconds) {
     if (seconds) {
         glfwWaitEventsTimeout(static_cast<double>(*seconds));
     } else {
         glfwWaitEvents();
     }
+    impl.gamepads.poll(impl.core);
 }
 
 void wake(PlatformImpl&) noexcept {

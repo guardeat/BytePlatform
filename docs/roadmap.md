@@ -16,7 +16,7 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
   handles on macOS / Windows / Linux, headless mode. The contract tests run on it.
 - [x] **Step 5 — GLFW keyboard, mouse and text.** Keys, buttons, motion, scrolling, text, cursor capture with raw motion.
   Sample `01_input_viewer` (prints events).
-- [ ] **Step 6 — Gamepads.** Connecting and disconnecting, buttons, sticks, triggers, dead zones.
+- [x] **Step 6 — Gamepads.** Connecting and disconnecting, buttons, sticks, triggers, dead zones.
 - [ ] **Step 7 — Frame clock, fullscreen, monitors.** `FrameClock`; borderless fullscreen; the monitor list.
 - [ ] **Step 8 — Rendering sample and docs.** `02_render_window`: ByteRender in a BytePlatform window with Dear ImGui fed
   from our events; README with usage.

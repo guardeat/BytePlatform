@@ -1,5 +1,6 @@
-// Prints what a window reports: keys, text, the mouse, and what happens to the window itself. The mouse's position is
-// in the title, not among the lines. A click captures the cursor, Escape frees it, and Escape again ends the program.
+// Prints what a platform reports: keys, text, the mouse, gamepads, and what happens to the window. The mouse's position
+// is in the title, not among the lines. A click captures the cursor, Escape frees it, and Escape again ends the
+// program.
 //
 //   01_input_viewer [--headless] [--frames N]
 
@@ -97,7 +98,7 @@ int main(int argc, char** argv) {
 
     platform::Input input;
     for (std::uint32_t frame = 0; !window->should_close() && frame != options->frames; ++frame) {
-        platform->wait_for(0.1f); // nothing to draw: sleep until something happens
+        platform->wait_for(0.02f); // nothing to draw: sleep until something happens; gamepads do not wake us up
         print(platform->events());
         input.update(platform->events());
         show_mouse(*window, input.mouse);

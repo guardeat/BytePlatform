@@ -19,4 +19,7 @@ TEST_CASE("Every key and mouse button has its own name") {
     CHECK_FALSE(names.contains("unknown key"));
     CHECK(platform::to_string(platform::Key::LeftShift) == "LeftShift");
     CHECK(platform::to_string(platform::MouseButton::Forward) == "Forward");
+    CHECK(platform::to_string(platform::GamepadButton::DpadLeft) == "DpadLeft");
+    CHECK(platform::to_string(platform::GamepadStick::Right) == "Right");
+    CHECK(platform::to_string(platform::GamepadTrigger::Left) == "Left");
 }

@@ -60,7 +60,7 @@ public:
     // Collects what happened since the last poll or wait: events() lists it, and windows report it.
     void poll();
     // The same, but first sleeps until something happens, if nothing has yet: for minimized games and tools. May return
-    // without any event.
+    // without any event. Gamepads do not end a wait with every implementation (GLFW: they do not).
     void wait();
     void wait_for(float seconds); // sleeps at most this long (finite and not negative, asserted)
     // Ends a wait, or the next one if none is going on. May be called from any thread.

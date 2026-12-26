@@ -18,12 +18,14 @@ struct PlatformCore {
     EventQueue events;
     std::thread::id thread = std::this_thread::get_id(); // the one everything but wake is called on
     std::uint32_t last_window_id = 0;
+    std::uint32_t last_gamepad_id = 0;
     std::uint32_t window_count = 0; // alive
 
     explicit PlatformCore(const PlatformDesc& desc)
         : events(desc.event_capacity) {}
 
     [[nodiscard]] WindowId next_window_id() noexcept { return WindowId{++last_window_id}; }
+    [[nodiscard]] GamepadId next_gamepad_id() noexcept { return GamepadId{++last_gamepad_id}; }
 
     void assert_thread() const noexcept {
         BYTEE_PLATFORM_ASSERT(std::this_thread::get_id() == thread,
