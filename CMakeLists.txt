@@ -35,6 +35,7 @@ add_library(bytee_platform STATIC
     src/error.cpp
     src/gamepad.cpp
     src/input.cpp
+    src/validation.cpp
 )
 add_library(bytee::platform ALIAS bytee_platform)
 target_include_directories(bytee_platform PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
@@ -46,6 +47,19 @@ if(BYTEE_PLATFORM_ASSERTS STREQUAL "ON")
 elseif(BYTEE_PLATFORM_ASSERTS STREQUAL "OFF")
     target_compile_definitions(bytee_platform PUBLIC BYTEE_PLATFORM_DISABLE_ASSERTS)
 endif()
+
+# The front-end: every Platform and Window function, written once and compiled into each implementation, which supplies
+# the engine functions (front/engine.hpp) and a "platform_impl.hpp" on its include path (docs/architecture.md §4).
+function(bytee_platform_add_front target)
+    target_sources(${target} PRIVATE
+        "${PROJECT_SOURCE_DIR}/front/platform.cpp"
+        "${PROJECT_SOURCE_DIR}/front/window.cpp"
+    )
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/front")
+endfunction()
+
+# The implementations: a program links exactly one (docs/architecture.md §4).
+add_subdirectory(fake)
 
 if(BYTEE_PLATFORM_BUILD_TESTS)
     enable_testing()

@@ -40,7 +40,8 @@ include/bytee/platform/
   window.hpp          WindowDesc, Window
   platform.hpp        PlatformDesc, Platform
   frame_clock.hpp     FrameClock
-  detail/             internals: ButtonStates (what down / pressed / released mean), the bounded event queue
+  detail/             internals: ButtonStates (what down / pressed / released mean), EventQueue, PlatformCore and
+                      WindowCore (what implementations share), validation, ImplAccess
 src/                  OS-independent code: input, errors
 front/                every Platform and Window function, written once, compiled into each implementation;
                       engine.hpp, the functions an implementation supplies
@@ -76,6 +77,12 @@ queue. It calls the **engine functions** (`front/engine.hpp`) that each implemen
 `bytee::platform`; the **executable** links one implementation. Linking none or two is a link error, never a run-time
 surprise.
 
+What implementations share is `detail::PlatformCore` (the event queue, the thread, window ids) and `detail::WindowCore`
+(a window's state). **A window's state and its events change together**: implementations call `report_size`,
+`report_focused`, ... which update what `size()`, `is_focused()`, ... return and queue the event, or do nothing when
+nothing changed. A window's first size and scale make no events; getting the focus
+always is one, also when the window opens with it.
+
 ## 5. Platform
 ```cpp
 platform::Result<platform::Platform> platform = platform::Platform::create();
@@ -107,18 +114,22 @@ while (!window->should_close()) {
 - `poll()` replaces the event list with what happened since the last poll and returns at once. `wait()` and
   `wait_for(seconds)` do the same but sleep until something happens (a minimized game, a tool). `wake()` ends a wait
   from any thread.
-- `events()` is a span, in the order things happened, valid until the next poll or wait.
+- `events()` is a span, in the order things happened, valid until the next poll or wait. What happens in between
+  (windows opened or closed while the program reads the events) waits in a second list for the next poll.
+- `wait()` returns at once when something is already waiting there.
 - **A full queue.** Beyond the capacity, events are dropped, and the list ends with one `EventsLost` event (its slot is
   reserved) carrying the count. `Input` then releases everything, because a lost release would otherwise leave a key
   down for good.
 
 ## 6. Window
-- Created by `Platform::create_window(const WindowDesc&)`: title, size in points, resizable, visible.
+- Created by `Platform::create_window(const WindowDesc&)`: title, size in points, resizable, visible (`set_visible`
+  shows it later).
 - **Move-only; its destructor closes the OS window.** It must be destroyed before its platform (asserted). Events of a
   closed window that are already in the list keep its id; ids are never reused. Destroying a focused window reports
   `WindowUnfocused` with the next poll, so keys held at that moment do not stay down.
 - Closing: the close button makes `should_close()` true and produces `WindowCloseRequested`. The window stays until its
-  owner destroys it; `cancel_close()` refuses ("save first?"), `request_close()` asks from code.
+  owner destroys it; `cancel_close()` refuses ("save first?"), `request_close()` asks from code,
+  with the same event.
 - `size()` (points), `framebuffer_size()` (pixels; zero while minimized on some systems), `content_scale()`,
   `is_focused()`, `is_minimized()`, `set_title()`, `id()`.
 - `set_cursor_captured(bool)` hides the cursor and removes its limits, with raw motion where the system has it. This is
@@ -210,8 +221,9 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
   drawing.
 
 ## 11. Fake implementation (`bytee::platform_fake`)
-`<bytee/platform/fake.hpp>` pushes events for the next poll, changes a window's size, scale and focus (producing the
-matching events) and reports what was set (title, capture). Pushed events pass through the same queue, so downstream
+`<bytee/platform/fake.hpp>` pushes input events for the next poll, does to windows what a user would (closing, resizing,
+scaling, focusing, minimizing; each with its events) and reports what the program did (title, visibility, wakes). One
+window at a time has the focus, waiting never sleeps, and several fake platforms may be alive at once. Pushed events pass through the same queue, so downstream
 tests exercise the real order, capacity and input rules. For input logic alone no platform is needed: tests build
 an `Event` array and call `Input::update`.
 

@@ -11,4 +11,7 @@
 #include <bytee/platform/key.hpp>
 #include <bytee/platform/keyboard.hpp>
 #include <bytee/platform/mouse.hpp>
+#include <bytee/platform/native_handle.hpp>
+#include <bytee/platform/platform.hpp>
 #include <bytee/platform/size.hpp>
+#include <bytee/platform/window.hpp>

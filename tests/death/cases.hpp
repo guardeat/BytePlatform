@@ -12,4 +12,12 @@ void assert_failure();
 // The input API (input_misuse.cpp).
 void dead_zone_radius();
 
+// Platforms and windows (platform_misuse.cpp).
+void platform_before_window();
+void poll_on_another_thread();
+void window_on_another_thread();
+void moved_from_window();
+void negative_wait();
+void push_window_change();
+
 } // namespace bytee::tests::death
