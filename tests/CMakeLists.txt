@@ -32,26 +32,26 @@ set(bytee_platform_contract_tests
     contract/test_windows.cpp
 )
 
-bytee_platform_add_test_executable(bytee_platform_fake_tests
+bytee_platform_add_test_executable(bytee_platform_scripted_tests
     SOURCES ${bytee_platform_contract_tests}
-            fake/test_script.cpp
-    LIBRARIES bytee::platform_fake
+            scripted/test_script.cpp
+    LIBRARIES bytee::platform_scripted
 )
 
 # Zero-allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of
 # their own; the replacement is added outside the per-file ctest entries.
-bytee_platform_add_test_executable(bytee_platform_fake_allocation_tests
+bytee_platform_add_test_executable(bytee_platform_scripted_allocation_tests
     SOURCES allocation/test_frame_allocations.cpp
-    LIBRARIES bytee::platform_fake
+    LIBRARIES bytee::platform_scripted
 )
-target_sources(bytee_platform_fake_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+target_sources(bytee_platform_scripted_allocation_tests PRIVATE allocation/counting_allocator.cpp)
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
 add_executable(bytee_platform_death_tests
     death/main.cpp death/assert_failure.cpp death/input_misuse.cpp death/platform_misuse.cpp
 )
-target_link_libraries(bytee_platform_death_tests PRIVATE bytee::platform_fake Threads::Threads)
+target_link_libraries(bytee_platform_death_tests PRIVATE bytee::platform_scripted Threads::Threads)
 bytee_platform_configure_target(bytee_platform_death_tests)
 
 function(bytee_platform_add_death_case name expected)

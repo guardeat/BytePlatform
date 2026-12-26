@@ -1,4 +1,4 @@
-// The engine functions of the fake: nothing happens but what a test scripts (script.cpp).
+// The engine functions of the scripted implementation: nothing happens but what a test scripts (script.cpp).
 
 #include "engine.hpp"
 

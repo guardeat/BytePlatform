@@ -24,8 +24,8 @@ performance — none optional.**
 
 ## Architecture rules (non-negotiable)
 1. Layering: `bytee::math` (ByteMath) ← `bytee::platform` (the API: events, input, descriptions; no OS) ← one
-   implementation (`bytee::platform_glfw`, or `bytee::platform_fake` for tests) ← user code. The API never includes an
-   implementation; only `bytee::platform_glfw` knows GLFW.
+   implementation (`bytee::platform_glfw`, or `bytee::platform_scripted` for tests) ← user code. The API never includes
+   an implementation; only `bytee::platform_glfw` knows GLFW.
 2. **The implementation is chosen at build time** (architecture §4): the API's classes are declared once and defined
    by exactly one implementation library; a program links one. **No virtual dispatch.**
 3. **No renderer.** BytePlatform never includes ByteRender or a graphics API; it hands out a `NativeHandle`. Only the
@@ -70,7 +70,7 @@ performance — none optional.**
 | capture | the cursor is hidden and unlimited by the window: mouse look |
 | points / pixels | the units of window sizes and the cursor / of the framebuffer (they differ on HiDPI screens) |
 | native handle | what a renderer needs to present to a window (`NativeHandle`) |
-| implementation | what is behind the API (`bytee::platform_glfw`, `bytee::platform_fake`) |
+| implementation | what is behind the API (`bytee::platform_glfw`, `bytee::platform_scripted`) |
 
 ## Performance rules
 - No heap allocation, exceptions, RTTI or locks of ours in per-frame calls (polling, reading events, updating input);

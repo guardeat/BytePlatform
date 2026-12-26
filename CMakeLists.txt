@@ -59,7 +59,7 @@ function(bytee_platform_add_front target)
 endfunction()
 
 # The implementations: a program links exactly one (docs/architecture.md §4).
-add_subdirectory(fake)
+add_subdirectory(scripted)
 
 if(BYTEE_PLATFORM_BUILD_TESTS)
     enable_testing()

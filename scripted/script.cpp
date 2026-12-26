@@ -1,15 +1,15 @@
-// fake.hpp: what a test makes happen, and what it can ask.
+// scripted.hpp: what a test makes happen, and what it can ask.
 
 #include "platform_impl.hpp"
 
 #include <bytee/platform/config.hpp>
 #include <bytee/platform/detail/impl_access.hpp>
-#include <bytee/platform/fake.hpp>
+#include <bytee/platform/scripted.hpp>
 
 #include <cmath>
 #include <variant>
 
-namespace bytee::platform::fake {
+namespace bytee::platform::scripted {
 
 namespace {
 
@@ -89,4 +89,4 @@ std::uint32_t wake_count(const Platform& platform) noexcept {
     return ImplAccess::get(platform).wake_count.load(std::memory_order_relaxed);
 }
 
-} // namespace bytee::platform::fake
+} // namespace bytee::platform::scripted

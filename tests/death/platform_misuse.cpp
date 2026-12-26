@@ -2,8 +2,8 @@
 
 #include "cases.hpp"
 
-#include <bytee/platform/fake.hpp>
 #include <bytee/platform/platform.hpp>
+#include <bytee/platform/scripted.hpp>
 
 #include <optional>
 #include <thread>
@@ -45,7 +45,7 @@ void negative_wait() {
 void push_window_change() {
     platform::Platform owner = *platform::Platform::create();
     const platform::Window window = *owner.create_window();
-    platform::fake::push_event(owner, platform::WindowFocused{window.id()});
+    platform::scripted::push_event(owner, platform::WindowFocused{window.id()});
 }
 
 } // namespace bytee::tests::death

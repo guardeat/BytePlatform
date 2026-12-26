@@ -1,6 +1,6 @@
 #pragma once
 
-// How an implementation gets from the API's objects to its own (the fake's script functions).
+// How an implementation gets from the API's objects to its own (the functions of scripted.hpp).
 
 #include <bytee/platform/platform.hpp>
 #include <bytee/platform/window.hpp>

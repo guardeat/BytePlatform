@@ -1,6 +1,7 @@
 #pragma once
 
-// Private to bytee::platform_fake: a platform and windows made of nothing but their state (docs/architecture.md §11).
+// Private to bytee::platform_scripted: a platform and windows made of nothing but their state (docs/architecture.md
+// §11).
 
 #include <bytee/platform/detail/platform_core.hpp>
 

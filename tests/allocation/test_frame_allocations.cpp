@@ -3,7 +3,7 @@
 #include "allocation/allocation_counter.hpp"
 
 #include <bytee/platform/bytee_platform.hpp>
-#include <bytee/platform/fake.hpp>
+#include <bytee/platform/scripted.hpp>
 
 #include <doctest/doctest.h>
 
@@ -31,7 +31,8 @@ TEST_CASE("A frame allocates nothing, also when events are lost") {
     std::size_t events = 0;
     for (int frame = 0; frame < 100; ++frame) {
         for (int i = 0; i < frame % 12; ++i) {
-            platform::fake::push_event(*created, platform::MouseMoved{.window = window->id(), .motion = {1.0f, 0.0f}});
+            platform::scripted::push_event(*created,
+                                           platform::MouseMoved{.window = window->id(), .motion = {1.0f, 0.0f}});
         }
         window->request_close();
         created->poll();

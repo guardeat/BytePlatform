@@ -18,10 +18,10 @@ rumble and mobile.
 ```
 bytee::math (ByteMath)
    ↑
-bytee::platform         the API: events, input, descriptions, errors (no OS)
+bytee::platform           the API: events, input, descriptions, errors (no OS)
    ↑
-bytee::platform_glfw    the API implemented with GLFW (GLFW private)          ─┐ a program links exactly one
-bytee::platform_fake    a scripted implementation for tests                   ─┘
+bytee::platform_glfw      the API implemented with GLFW (GLFW private)        ─┐ a program links exactly one
+bytee::platform_scripted  what happens is scripted by a test                  ─┘
 ```
 ```
 include/bytee/platform/
@@ -46,7 +46,7 @@ src/                  OS-independent code: input, errors
 front/                every Platform and Window function, written once, compiled into each implementation;
                       engine.hpp, the functions an implementation supplies
 glfw/                 bytee::platform_glfw: the engine functions on GLFW, private headers
-fake/                 bytee::platform_fake: the engine functions, scripted; include/bytee/platform/fake.hpp
+scripted/             bytee::platform_scripted: the engine functions; include/bytee/platform/scripted.hpp
 samples/              01_input_viewer, 02_render_window (the only users of ByteRender)
 tests/                doctest tests (contract tests run against each implementation), death tests, allocation tests
 ```
@@ -220,12 +220,12 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
   stop meanwhile; `FrameClock` limits the step that follows. An application that renders on its own thread keeps
   drawing.
 
-## 11. Fake implementation (`bytee::platform_fake`)
-`<bytee/platform/fake.hpp>` pushes input events for the next poll, does to windows what a user would (closing, resizing,
+## 11. Scripted implementation (`bytee::platform_scripted`)
+`<bytee/platform/scripted.hpp>` pushes input events for the next poll, does to windows what a user would (closing, resizing,
 scaling, focusing, minimizing; each with its events) and reports what the program did (title, visibility, wakes). One
-window at a time has the focus, waiting never sleeps, and several fake platforms may be alive at once. Pushed events pass through the same queue, so downstream
-tests exercise the real order, capacity and input rules. For input logic alone no platform is needed: tests build
-an `Event` array and call `Input::update`.
+window at a time has the focus, waiting never sleeps, and several scripted platforms may be alive at once.
+Pushed events pass through the same queue, so downstream tests exercise the real order, capacity and input rules. For
+input logic alone no platform is needed: tests build an `Event` array and call `Input::update`.
 
 ## 12. Threading
 - Creating the platform, polling and every window function belong to the **main thread** (macOS requires it). The
@@ -243,7 +243,7 @@ an `Event` array and call `Input::update`.
   moved-from object.
 
 ## 14. Build and testing
-- CMake: `bytee::platform`, `bytee::platform_glfw`, `bytee::platform_fake` (static libraries; the implementations link
+- CMake: `bytee::platform`, `bytee::platform_glfw`, `bytee::platform_scripted` (static libraries; the implementations link
   `bytee::platform` publicly). ByteMath from `BYTEE_PLATFORM_BYTEMATH_DIR` (default: the sibling `../ByteMath`; without
   one, a pinned commit is fetched) unless a `bytee::math` target exists; GLFW fetched unless a `glfw` target exists.
 - Presets `debug`, `release` (LTO), `asan`, `tsan`.

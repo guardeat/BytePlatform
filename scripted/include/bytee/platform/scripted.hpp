@@ -1,14 +1,14 @@
 #pragma once
 
-// Scripting the fake implementation (bytee::platform_fake only): what the user and the system do, and what the program
-// did to its windows. For testing code that uses a Platform; code that only needs an Input needs no platform at all
+// The script (bytee::platform_scripted only): what the user and the system do, and what the program did to its windows.
+// For testing code that uses a Platform; code that only needs an Input needs no platform at all
 // (Input::update takes any events).
 //
 //   platform::Platform platform = *platform::Platform::create();
 //   platform::Window window = *platform.create_window();
-//   platform::fake::push_event(platform, platform::KeyPressed{.window = window.id(), .key = platform::Key::Escape});
-//   platform::fake::click_close(window);
-//   platform.poll(); // events() now lists both, and window.should_close()
+//   platform::scripted::push_event(platform, platform::KeyPressed{.window = window.id(), .key =
+//   platform::Key::Escape}); platform::scripted::click_close(window); platform.poll(); // events() now lists both, and
+//   window.should_close()
 //
 // Everything goes through the platform's own event queue, so its capacity and order are the real ones. Windows open at
 // scale 1; a visible one takes the keyboard from the others. Waiting never sleeps.
@@ -20,7 +20,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace bytee::platform::fake {
+namespace bytee::platform::scripted {
 
 // Something happens: keyboard, text, mouse and gamepad events. What happens to windows has its own functions below,
 // which keep the window's state in step (asserted), and only the queue makes EventsLost (asserted).
@@ -40,4 +40,4 @@ void set_minimized(Window& window, bool minimized);
 [[nodiscard]] bool is_visible(const Window& window) noexcept;
 [[nodiscard]] std::uint32_t wake_count(const Platform& platform) noexcept;
 
-} // namespace bytee::platform::fake
+} // namespace bytee::platform::scripted

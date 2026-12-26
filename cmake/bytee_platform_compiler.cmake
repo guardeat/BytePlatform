@@ -80,7 +80,7 @@ function(bytee_platform_add_format_targets)
         "${PROJECT_SOURCE_DIR}/include/*.hpp" "${PROJECT_SOURCE_DIR}/src/*.hpp" "${PROJECT_SOURCE_DIR}/src/*.cpp"
         "${PROJECT_SOURCE_DIR}/front/*.hpp" "${PROJECT_SOURCE_DIR}/front/*.cpp"
         "${PROJECT_SOURCE_DIR}/glfw/*.hpp" "${PROJECT_SOURCE_DIR}/glfw/*.cpp"
-        "${PROJECT_SOURCE_DIR}/fake/*.hpp" "${PROJECT_SOURCE_DIR}/fake/*.cpp"
+        "${PROJECT_SOURCE_DIR}/scripted/*.hpp" "${PROJECT_SOURCE_DIR}/scripted/*.cpp"
         "${PROJECT_SOURCE_DIR}/tests/*.hpp" "${PROJECT_SOURCE_DIR}/tests/*.cpp"
         "${PROJECT_SOURCE_DIR}/samples/*.hpp" "${PROJECT_SOURCE_DIR}/samples/*.cpp"
     )

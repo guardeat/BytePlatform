@@ -2,10 +2,11 @@
 
 Windows, events and input for the ByteEngine family in C++23 (namespace `bytee::platform`): keyboard, mouse, text and
 gamepads as plain data, independent of any renderer or game. The implementation is chosen at build time: a program
-links `bytee::platform_glfw` (GLFW) or `bytee::platform_fake` (scripted, for tests). The API depends only on
-[ByteMath](https://github.com/guardeat/ByteMath).
+links `bytee::platform_glfw` (GLFW) or `bytee::platform_scripted` (for tests, which script what happens). The API
+depends only on [ByteMath](https://github.com/guardeat/ByteMath).
 
-**Status:** in development; the build system stands, windows and input are not there yet (see the plan).
+**Status:** in development; events, input and the scripted implementation work; real windows (GLFW) come next
+(see the plan).
 
 ## Build and test
 ```sh
