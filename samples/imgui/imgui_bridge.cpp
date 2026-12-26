@@ -69,6 +69,13 @@ bool is_elsewhere(const platform::Event& event, platform::WindowId window) noexc
         event);
 }
 
+// Whether `event` is about where a captured cursor is: nowhere, so not over a widget.
+bool is_pointing(const platform::Event& event) noexcept {
+    return std::holds_alternative<platform::MouseMoved>(event) ||
+           std::holds_alternative<platform::MouseButtonPressed>(event) ||
+           std::holds_alternative<platform::MouseScrolled>(event);
+}
+
 } // namespace
 
 ImGuiBridge::ImGuiBridge() {
@@ -96,9 +103,12 @@ void ImGuiBridge::begin_frame(const platform::Window& window, std::span<const pl
 
     input_.begin_frame();
     for (const platform::Event& event : events) {
-        if (!is_elsewhere(event, window.id())) {
+        if (!is_elsewhere(event, window.id()) && !(window.is_cursor_captured() && is_pointing(event))) {
             feed(event);
         }
+    }
+    if (window.is_cursor_captured()) {
+        io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
     }
     ImGui::NewFrame();
 }

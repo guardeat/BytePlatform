@@ -21,6 +21,7 @@ add_byterender_shaders(bytee_platform_sample_imgui_pass "${byterender_common}/sh
                                                         "${byterender_common}/shaders/imgui.frag")
 
 add_executable(02_render_window main.cpp renderer.cpp)
+target_include_directories(02_render_window PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../byterender")
 target_link_libraries(02_render_window PRIVATE
     bytee::platform_glfw bytee_platform_sample_imgui bytee_platform_sample_imgui_pass)
 add_byterender_shaders(02_render_window "${byterender_common}/shaders/triangle.vert"

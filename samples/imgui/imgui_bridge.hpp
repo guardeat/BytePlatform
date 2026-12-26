@@ -9,7 +9,7 @@
 namespace bytee::samples {
 
 // A Dear ImGui context fed from one window's events, in place of ImGui's own GLFW backend. One at a time: ImGui's
-// current context is global.
+// current context is global. While the window has captured the cursor, the mouse is not the UI's.
 //
 //   platform.poll();
 //   ui.begin_frame(window, platform.events(), seconds); // then ImGui's widgets, ImGui::Render()

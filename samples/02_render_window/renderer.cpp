@@ -1,8 +1,9 @@
 #include "renderer.hpp"
 
+#include "to_native_window.hpp"
+
 #include <cstdint>
 #include <utility>
-#include <variant>
 
 namespace bytee::samples {
 
@@ -16,29 +17,7 @@ core::Extent2D to_extent(platform::Size size) noexcept {
     return {.width = size.width, .height = size.height};
 }
 
-struct ToNativeWindow {
-    using Platform = rhi::NativeWindow::Platform;
-
-    rhi::NativeWindow operator()(const platform::MetalHandle& metal) const noexcept {
-        return {.platform = Platform::Metal, .handle = metal.layer};
-    }
-    rhi::NativeWindow operator()(const platform::Win32Handle& win32) const noexcept {
-        return {.platform = Platform::Win32, .display = win32.instance, .handle = win32.window};
-    }
-    rhi::NativeWindow operator()(const platform::XlibHandle& xlib) const noexcept {
-        return {.platform = Platform::Xlib, .display = xlib.display, .id = xlib.window};
-    }
-    rhi::NativeWindow operator()(const platform::WaylandHandle& wayland) const noexcept {
-        return {.platform = Platform::Wayland, .display = wayland.display, .handle = wayland.surface};
-    }
-    rhi::NativeWindow operator()(const platform::HeadlessHandle&) const noexcept { return {}; }
-};
-
 } // namespace
-
-rhi::NativeWindow to_native_window(const platform::NativeHandle& handle) noexcept {
-    return std::visit(ToNativeWindow{}, handle);
-}
 
 core::Result<Renderer> create_renderer(core::Logger& logger, const platform::NativeHandle& window,
                                        platform::Size framebuffer) {

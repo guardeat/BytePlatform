@@ -172,3 +172,18 @@ TEST_CASE("Another window's events are not for this UI") {
     scene.frame();
     CHECK_FALSE(ImGui::IsKeyDown(ImGuiKey_W));
 }
+
+TEST_CASE("A captured cursor is not over the UI, whatever its position") {
+    Scene scene;
+    const platform::Event press =
+        platform::MouseButtonPressed{.window = scene.window.id(), .button = MouseButton::Left};
+    scene.move_to(scene.button);
+    CHECK(scene.ui.consumes(press));
+    scene.window.set_cursor_captured(true);
+    scene.click(scene.button);
+    CHECK(scene.clicks == 0);
+    CHECK_FALSE(scene.ui.consumes(press));
+    scene.window.set_cursor_captured(false);
+    scene.click(scene.button);
+    CHECK(scene.clicks == 1);
+}

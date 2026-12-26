@@ -16,9 +16,6 @@
 
 namespace bytee::samples {
 
-// The one place where the two libraries meet.
-[[nodiscard]] render::rhi::NativeWindow to_native_window(const platform::NativeHandle& handle) noexcept;
-
 // Draws a triangle and Dear ImGui's current draw data into a window.
 class Renderer {
 private:

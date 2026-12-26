@@ -48,7 +48,8 @@ front/                every Platform and Window function, written once, compiled
                       engine.hpp, the functions an implementation supplies
 glfw/                 bytee::platform_glfw: the engine functions on GLFW, private headers
 scripted/             bytee::platform_scripted: the engine functions; include/bytee/platform/scripted.hpp
-samples/              01_input_viewer; 02_render_window (the only user of ByteRender); imgui/, Dear ImGui fed from events
+samples/              01_input_viewer; 02_render_window (ByteRender); for other projects' samples too: imgui/
+                      (Dear ImGui fed from events), byterender/ (a window as ByteRender wants it)
 tests/                doctest tests (contract tests run against each implementation), death tests, allocation tests
 ```
 
