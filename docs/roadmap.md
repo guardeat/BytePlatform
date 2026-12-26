@@ -8,7 +8,7 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
 - [x] **Step 1 — Build system.** CMake (static library `bytee::platform`), presets (debug / release / asan / tsan),
   warnings as errors, LTO, sanitizers, `format` / `format_check`, doctest and death-test harnesses, `config.hpp` with
   `BYTEE_PLATFORM_ASSERT`, `error.hpp` (`Result`, `make_error`), ByteMath from the sibling directory or fetched, CI.
-- [ ] **Step 2 — Events and input.** `ids.hpp`, `key.hpp`, `event.hpp`, `input.hpp`: keyboard, mouse and gamepad state
+- [x] **Step 2 — Events and input.** `ids.hpp`, `key.hpp`, `event.hpp`, `input.hpp`: keyboard, mouse and gamepad state
   from events; presses within one frame, lost focus, lost events. Tests without any OS.
 - [ ] **Step 3 — Platform, Window and the fake.** `platform.hpp`, `window.hpp`, the front-end (`front/`), the bounded
   event queue and `bytee::platform_fake`. Contract tests, death tests, zero-allocation tests.

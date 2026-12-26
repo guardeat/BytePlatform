@@ -18,6 +18,7 @@ namespace death = bytee::tests::death;
 
 constexpr std::array k_cases{
     DeathCase{"assert_failure", death::assert_failure},
+    DeathCase{"dead_zone_radius", death::dead_zone_radius},
 };
 
 } // namespace

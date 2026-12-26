@@ -16,15 +16,15 @@ function(bytee_platform_add_test_executable name)
     endforeach()
 endfunction()
 
-# The API on its own: errors and the assert macro.
+# The API on its own: errors, the assert macro, ids, input.
 bytee_platform_add_test_executable(bytee_platform_api_tests
-    SOURCES test_config.cpp test_config_disabled.cpp test_error.cpp
+    SOURCES test_config.cpp test_config_disabled.cpp test_error.cpp test_gamepad.cpp test_ids.cpp test_input.cpp
     LIBRARIES bytee::platform
 )
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
-add_executable(bytee_platform_death_tests death/main.cpp death/assert_failure.cpp)
+add_executable(bytee_platform_death_tests death/main.cpp death/assert_failure.cpp death/input_misuse.cpp)
 target_link_libraries(bytee_platform_death_tests PRIVATE bytee::platform)
 bytee_platform_configure_target(bytee_platform_death_tests)
 
@@ -38,3 +38,8 @@ endfunction()
 # The assert macro itself (asserts forced on in its source file, so it runs in every preset).
 bytee_platform_add_death_case(assert_failure
     "tests[/\\\\]death[/\\\\]assert_failure.cpp:18: in '[^']*assert_failure[^']*'.*condition: slot < count.*message:   slot 7 out of range [[]0, 4[)]")
+
+# The API's asserts (on in Debug presets, or with BYTEE_PLATFORM_ASSERTS=ON).
+if(BYTEE_PLATFORM_ASSERTS STREQUAL "ON" OR (BYTEE_PLATFORM_ASSERTS STREQUAL "AUTO" AND CMAKE_BUILD_TYPE MATCHES "^(Debug|)$"))
+    bytee_platform_add_death_case(dead_zone_radius "message:   dead zone radius 1 is not in [[]0, 1[)]")
+endif()

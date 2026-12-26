@@ -9,4 +9,7 @@ namespace bytee::tests::death {
 // The assert macro itself (assert_failure.cpp).
 void assert_failure();
 
+// The input API (input_misuse.cpp).
+void dead_zone_radius();
+
 } // namespace bytee::tests::death

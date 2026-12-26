@@ -30,13 +30,17 @@ include/bytee/platform/
   error.hpp           ErrorCode, Error, Result<T>, make_error
   ids.hpp             WindowId, GamepadId
   key.hpp             Key, MouseButton, GamepadButton, GamepadStick, GamepadTrigger
+  size.hpp            Size
   event.hpp           the event structs, Event (std::variant)
-  input.hpp           Keyboard, Mouse, Gamepad, Input
+  keyboard.hpp        Keyboard
+  mouse.hpp           Mouse
+  gamepad.hpp         Gamepad, Gamepads, apply_dead_zone
+  input.hpp           Input: the three above, updated from events
   native_handle.hpp   NativeHandle (std::variant)
-  window.hpp          WindowDesc, WindowSize, Window
+  window.hpp          WindowDesc, Window
   platform.hpp        PlatformDesc, Platform
   frame_clock.hpp     FrameClock
-  detail/             internals implementations need: the bounded event queue
+  detail/             internals: ButtonStates (what down / pressed / released mean), the bounded event queue
 src/                  OS-independent code: input, errors
 front/                every Platform and Window function, written once, compiled into each implementation;
                       engine.hpp, the functions an implementation supplies
@@ -111,7 +115,8 @@ while (!window->should_close()) {
 ## 6. Window
 - Created by `Platform::create_window(const WindowDesc&)`: title, size in points, resizable, visible.
 - **Move-only; its destructor closes the OS window.** It must be destroyed before its platform (asserted). Events of a
-  closed window that are already in the list keep its id; ids are never reused.
+  closed window that are already in the list keep its id; ids are never reused. Destroying a focused window reports
+  `WindowUnfocused` with the next poll, so keys held at that moment do not stay down.
 - Closing: the close button makes `should_close()` true and produces `WindowCloseRequested`. The window stays until its
   owner destroys it; `cancel_close()` refuses ("save first?"), `request_close()` asks from code.
 - `size()` (points), `framebuffer_size()` (pixels; zero while minimized on some systems), `content_scale()`,
@@ -152,7 +157,7 @@ while (!window->should_close()) {
 if (input.keyboard.down(platform::Key::W)) { /* walk */ }
 if (input.keyboard.pressed(platform::Key::Space)) { /* jump */ }
 const math::Vec2 look = input.mouse.motion();          // this frame's motion, all of it
-for (const platform::Gamepad& pad : input.gamepads()) {
+for (const platform::Gamepad& pad : input.gamepads) {
     const math::Vec2 move = platform::apply_dead_zone(pad.stick(platform::GamepadStick::Left), 0.15f);
 }
 ```
@@ -171,7 +176,10 @@ for (const platform::Gamepad& pad : input.gamepads()) {
 - `pressed` and `released` are true for the whole frame. A key tapped within one frame is both, and not `down`: quick
   taps are never missed. Key repeats are not presses.
 - **Lost focus releases** every key and mouse button, reported as `released`.
-- A disconnected gamepad leaves `gamepads()`; plugged in again it has a new `GamepadId`.
+- `gamepads` holds up to 16, in the order they were connected. A disconnected one leaves it; plugged in again it has a
+  new `GamepadId`. **Any event of an unknown gamepad connects it**, so an `Input` created in the middle of a game works.
+- **Lost events** (`EventsLost`) release every key and mouse button and remove every gamepad (its disconnection may be
+  among them); a gamepad that is still there returns with its next event.
 - Stick and trigger values are raw; `apply_dead_zone` is a free function (radial, rescaled to start at 0), because
   the right size depends on the game.
 - Several windows: one `Input` over all events fits games (`mouse.window()` says where the cursor is); an editor can

@@ -33,6 +33,8 @@ bytee_platform_add_bytemath()
 # and its windows; docs/architecture.md §4).
 add_library(bytee_platform STATIC
     src/error.cpp
+    src/gamepad.cpp
+    src/input.cpp
 )
 add_library(bytee::platform ALIAS bytee_platform)
 target_include_directories(bytee_platform PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
