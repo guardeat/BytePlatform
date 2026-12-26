@@ -215,7 +215,12 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
 - Gamepads are read on every poll (GLFW has no callbacks for their buttons) and compared with the last poll; the
   differences become events. A press and release between two polls is therefore missed — a GLFW limit.
 - `GLFW_COCOA_CHDIR_RESOURCES` is off: opening a window must not change the working directory.
-- `headless` uses GLFW's null platform, so the real implementation runs in CI without a display.
+- `headless` uses GLFW's null platform, so the real implementation runs in CI without a display: the contract tests, and
+  `tests/glfw/`, which resizes, minimizes and focuses the GLFW windows behind the API and gets the real callbacks.
+- **Allocation.** Neither this library nor GLFW allocates in a poll (tested headless, GLFW through its allocator hooks).
+  With real windows the operating system does: measured on macOS (2026-12-26), 0 GLFW allocations and about 0.7
+  `operator new` calls per poll, from the system's own libraries.
+- On macOS every window gets a `CAMetalLayer` when it opens; its `contentsScale` follows the window's scale.
 - **Dragging or resizing a window** blocks `glfwPollEvents` until the mouse is released on Windows and macOS. Frames
   stop meanwhile; `FrameClock` limits the step that follows. An application that renders on its own thread keeps
   drawing.
@@ -245,7 +250,8 @@ input logic alone no platform is needed: tests build an `Event` array and call `
 ## 14. Build and testing
 - CMake: `bytee::platform`, `bytee::platform_glfw`, `bytee::platform_scripted` (static libraries; the implementations link
   `bytee::platform` publicly). ByteMath from `BYTEE_PLATFORM_BYTEMATH_DIR` (default: the sibling `../ByteMath`; without
-  one, a pinned commit is fetched) unless a `bytee::math` target exists; GLFW fetched unless a `glfw` target exists.
+  one, a pinned commit is fetched) unless a `bytee::math` target exists; GLFW fetched unless a `glfw` target exists
+  (`BYTEE_PLATFORM_BUILD_GLFW=OFF` leaves the implementation out: no GLFW, no X11 / Wayland packages).
 - Presets `debug`, `release` (LTO), `asan`, `tsan`.
 - Tests (doctest): input tests on event arrays; **contract tests** compiled once per implementation (GLFW headless);
   death tests for the asserts; zero-allocation tests for `poll`, `events` and `Input::update`.

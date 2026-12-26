@@ -38,13 +38,32 @@ bytee_platform_add_test_executable(bytee_platform_scripted_tests
     LIBRARIES bytee::platform_scripted
 )
 
+if(BYTEE_PLATFORM_BUILD_GLFW)
+    bytee_platform_add_test_executable(bytee_platform_glfw_tests
+        SOURCES ${bytee_platform_contract_tests}
+                glfw/test_glfw.cpp
+        LIBRARIES bytee::platform_glfw glfw
+    )
+    # The implementation's private headers: test_glfw.cpp acts on the GLFW windows behind the API.
+    target_include_directories(bytee_platform_glfw_tests PRIVATE "${PROJECT_SOURCE_DIR}/glfw")
+endif()
+
 # Zero-allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of
 # their own; the replacement is added outside the per-file ctest entries.
 bytee_platform_add_test_executable(bytee_platform_scripted_allocation_tests
-    SOURCES allocation/test_frame_allocations.cpp
+    SOURCES allocation/test_scripted_allocations.cpp
     LIBRARIES bytee::platform_scripted
 )
 target_sources(bytee_platform_scripted_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+
+if(BYTEE_PLATFORM_BUILD_GLFW)
+    bytee_platform_add_test_executable(bytee_platform_glfw_allocation_tests
+        SOURCES allocation/test_glfw_allocations.cpp
+        LIBRARIES bytee::platform_glfw glfw
+    )
+    target_sources(bytee_platform_glfw_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+    target_include_directories(bytee_platform_glfw_allocation_tests PRIVATE "${PROJECT_SOURCE_DIR}/glfw")
+endif()
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.

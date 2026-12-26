@@ -14,6 +14,9 @@ project(BytePlatform
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(bytee_platform_options)
+if(APPLE AND BYTEE_PLATFORM_BUILD_GLFW)
+    enable_language(OBJCXX) # glfw/native_macos.mm
+endif()
 include(bytee_platform_compiler)
 include(bytee_platform_dependencies)
 
@@ -59,6 +62,9 @@ function(bytee_platform_add_front target)
 endfunction()
 
 # The implementations: a program links exactly one (docs/architecture.md §4).
+if(BYTEE_PLATFORM_BUILD_GLFW)
+    add_subdirectory(glfw)
+endif()
 add_subdirectory(scripted)
 
 if(BYTEE_PLATFORM_BUILD_TESTS)

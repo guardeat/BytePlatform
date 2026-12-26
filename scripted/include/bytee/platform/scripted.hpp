@@ -6,9 +6,9 @@
 //
 //   platform::Platform platform = *platform::Platform::create();
 //   platform::Window window = *platform.create_window();
-//   platform::scripted::push_event(platform, platform::KeyPressed{.window = window.id(), .key =
-//   platform::Key::Escape}); platform::scripted::click_close(window); platform.poll(); // events() now lists both, and
-//   window.should_close()
+//   platform::scripted::push_event(platform, platform::MouseScrolled{.window = window.id(), .scroll = {0, 1}});
+//   platform::scripted::click_close(window);
+//   platform.poll(); // events() now lists both, and window.should_close()
 //
 // Everything goes through the platform's own event queue, so its capacity and order are the real ones. Windows open at
 // scale 1; a visible one takes the keyboard from the others. Waiting never sleeps.

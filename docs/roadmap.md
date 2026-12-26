@@ -10,9 +10,9 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
   `BYTEE_PLATFORM_ASSERT`, `error.hpp` (`Result`, `make_error`), ByteMath from the sibling directory or fetched, CI.
 - [x] **Step 2 — Events and input.** `ids.hpp`, `key.hpp`, `event.hpp`, `input.hpp`: keyboard, mouse and gamepad state
   from events; presses within one frame, lost focus, lost events. Tests without any OS.
-- [x] **Step 3 — Platform, Window and the scripted implementation.** `platform.hpp`, `window.hpp`, the front-end (`front/`), the bounded
-  event queue and `bytee::platform_scripted`. Contract tests, death tests, zero-allocation tests.
-- [ ] **Step 4 — GLFW windows.** `bytee::platform_glfw` (GLFW fetched, pinned): windows, window events, HiDPI, native
+- [x] **Step 3 — Platform, Window and the scripted implementation.** `platform.hpp`, `window.hpp`, the front-end
+  (`front/`), the bounded event queue and `bytee::platform_scripted`. Contract tests, death tests, zero-allocation tests.
+- [x] **Step 4 — GLFW windows.** `bytee::platform_glfw` (GLFW fetched, pinned): windows, window events, HiDPI, native
   handles on macOS / Windows / Linux, headless mode. The contract tests run on it.
 - [ ] **Step 5 — GLFW keyboard, mouse and text.** Keys, buttons, motion, scrolling, text, cursor capture with raw motion.
   Sample `01_input_viewer` (prints events).

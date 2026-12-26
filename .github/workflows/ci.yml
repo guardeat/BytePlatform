@@ -39,7 +39,10 @@ jobs:
       CXX: g++
     steps:
       - uses: actions/checkout@v5
-      - run: apt-get update && apt-get install -y --no-install-recommends cmake make
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends cmake make pkgconf
+          libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libwayland-dev libwayland-bin
+          libxkbcommon-dev wayland-protocols
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel 4
       - run: ctest --preset ${{ matrix.preset }}

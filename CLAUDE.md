@@ -75,7 +75,8 @@ performance — none optional.**
 ## Performance rules
 - No heap allocation, exceptions, RTTI or locks of ours in per-frame calls (polling, reading events, updating input);
   capacities are set when the platform is created. The zero-allocation tests check it.
-- Allocations inside GLFW during a poll are measured in Step 4; any that remain are documented in architecture §10.
+- Neither we nor GLFW allocate in a poll (tested headless); the operating system may, which we cannot change
+  (architecture §10).
 - Asserts compile out in Release. Release builds use LTO.
 
 ## Error handling

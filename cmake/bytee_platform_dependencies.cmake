@@ -1,4 +1,5 @@
-# Dependencies, pinned by SHA-256. The API depends only on ByteMath; doctest is for tests.
+# Dependencies, pinned by SHA-256. The API depends only on ByteMath; GLFW is for bytee::platform_glfw and
+# doctest for tests.
 
 # Populate directly instead of through a sub-build, whose own cache records absolute paths: after the project directory
 # is moved, `cmake --fresh` is then enough (CMake 3.30+; older versions need the build directory deleted).
@@ -42,4 +43,26 @@ function(bytee_platform_add_bytemath)
         message(FATAL_ERROR "ByteMath not found in BYTEE_PLATFORM_BYTEMATH_DIR='${source_dir}'")
     endif()
     add_subdirectory("${source_dir}" "${PROJECT_BINARY_DIR}/_deps/bytemath" EXCLUDE_FROM_ALL)
+endfunction()
+
+# GLFW for bytee::platform_glfw (linked privately), unless the parent project already provides it. Built with its own
+# CMake, without docs, tests, examples and install rules; third-party code, so without warnings.
+function(bytee_platform_fetch_glfw)
+    if(TARGET glfw)
+        return()
+    endif()
+    foreach(option IN ITEMS GLFW_BUILD_DOCS GLFW_BUILD_TESTS GLFW_BUILD_EXAMPLES GLFW_INSTALL)
+        set(${option} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    FetchContent_Declare(glfw
+        URL https://github.com/glfw/glfw/archive/refs/tags/3.4.tar.gz
+        URL_HASH SHA256=c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+        SYSTEM
+    )
+    FetchContent_MakeAvailable(glfw)
+    if(MSVC)
+        target_compile_options(glfw PRIVATE /W0)
+    else()
+        target_compile_options(glfw PRIVATE -w)
+    endif()
 endfunction()
