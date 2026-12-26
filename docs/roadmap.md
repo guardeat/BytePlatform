@@ -14,7 +14,7 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
   (`front/`), the bounded event queue and `bytee::platform_scripted`. Contract tests, death tests, zero-allocation tests.
 - [x] **Step 4 — GLFW windows.** `bytee::platform_glfw` (GLFW fetched, pinned): windows, window events, HiDPI, native
   handles on macOS / Windows / Linux, headless mode. The contract tests run on it.
-- [ ] **Step 5 — GLFW keyboard, mouse and text.** Keys, buttons, motion, scrolling, text, cursor capture with raw motion.
+- [x] **Step 5 — GLFW keyboard, mouse and text.** Keys, buttons, motion, scrolling, text, cursor capture with raw motion.
   Sample `01_input_viewer` (prints events).
 - [ ] **Step 6 — Gamepads.** Connecting and disconnecting, buttons, sticks, triggers, dead zones.
 - [ ] **Step 7 — Frame clock, fullscreen, monitors.** `FrameClock`; borderless fullscreen; the monitor list.

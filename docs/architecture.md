@@ -160,6 +160,7 @@ while (!window->should_close()) {
 
 - **Keys are places, text is characters.** `Key::W` is the key right of Q's place on a US keyboard, whatever is printed
   on it, so WASD works on every layout. Text fields read `TextEntered`, never keys.
+- `to_string(Key)` names keys for logs and settings (the enumerator's name).
 - Keys we have no name for: `key` is `std::optional<Key>`, empty for them, next to the system's `scancode`.
 - `TextEntered` carries one code point, so events own no memory. Longer text is several events.
 
@@ -214,9 +215,13 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
   callback is installed: failures read `glfwGetError` into the returned `Error`.
 - Gamepads are read on every poll (GLFW has no callbacks for their buttons) and compared with the last poll; the
   differences become events. A press and release between two polls is therefore missed — a GLFW limit.
+- **Mouse motion** is the difference of GLFW's cursor positions (`CursorTracker`). It starts anew where the cursor comes
+  back into the window and where capturing or freeing it puts it, so it never jumps.
+- Horizontal scrolling is negated: GLFW's is positive to the left.
 - `GLFW_COCOA_CHDIR_RESOURCES` is off: opening a window must not change the working directory.
 - `headless` uses GLFW's null platform, so the real implementation runs in CI without a display: the contract tests, and
-  `tests/glfw/`, which resizes, minimizes and focuses the GLFW windows behind the API and gets the real callbacks.
+  `tests/glfw/`, which resizes, minimizes and focuses the GLFW windows behind the API and gets the real callbacks. The
+  null platform has no keyboard or mouse: those tests call the installed callbacks themselves.
 - **Allocation.** Neither this library nor GLFW allocates in a poll (tested headless, GLFW through its allocator hooks).
   With real windows the operating system does: measured on macOS (2026-12-26), 0 GLFW allocations and about 0.7
   `operator new` calls per poll, from the system's own libraries.

@@ -1,56 +1,20 @@
 // bytee::platform_glfw: one platform at a time, and what GLFW reports about windows. Headless: GLFW's null platform
 // does what the test asks of its windows (through the private WindowImpl) and calls the callbacks of real ones.
 
-#include "platform_impl.hpp"
-
-#include <bytee/platform/bytee_platform.hpp>
-#include <bytee/platform/detail/impl_access.hpp>
+#include "scene.hpp"
 
 #include <doctest/doctest.h>
 
 #include <filesystem>
-#include <ranges>
+#include <string_view>
 #include <vector>
 
 namespace platform = bytee::platform;
+using bytee::tests::contains;
+using bytee::tests::headless_platform;
+using bytee::tests::Scene;
 using platform::Event;
 using platform::Size;
-
-namespace {
-
-platform::Platform headless_platform() {
-    platform::Result<platform::Platform> created = platform::Platform::create({.headless = true});
-    REQUIRE(created.has_value());
-    return *std::move(created);
-}
-
-bool contains(const std::vector<Event>& events, const Event& event) {
-    return std::ranges::find(events, event) != events.end();
-}
-
-struct Scene {
-    platform::Platform platform = headless_platform();
-    platform::Window window;
-
-    Scene()
-        : window(open(platform)) {
-        platform.poll();
-        platform.poll(); // the events of opening it are gone
-    }
-
-    [[nodiscard]] static platform::Window open(platform::Platform& platform) {
-        platform::Result<platform::Window> opened = platform.create_window({.size = {.width = 640, .height = 480}});
-        REQUIRE(opened.has_value());
-        return *std::move(opened);
-    }
-    [[nodiscard]] GLFWwindow* glfw() { return platform::detail::ImplAccess::get(window).handle.get(); }
-    [[nodiscard]] std::vector<Event> next_events() {
-        platform.poll();
-        return platform.events() | std::ranges::to<std::vector>();
-    }
-};
-
-} // namespace
 
 TEST_CASE("Only one platform is alive at a time; another one may follow it") {
     {

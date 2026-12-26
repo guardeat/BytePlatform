@@ -1,4 +1,5 @@
-// The engine functions of a window on GLFW, and the callbacks through which GLFW tells what happens to it.
+// The engine functions of a window on GLFW, and the callbacks through which GLFW tells what happens to the window
+// itself.
 
 #include "engine.hpp"
 #include "native.hpp"
@@ -37,10 +38,6 @@ float content_scale(GLFWwindow* window) noexcept {
     return x;
 }
 
-WindowImpl& impl_of(GLFWwindow* window) noexcept {
-    return *static_cast<WindowImpl*>(glfwGetWindowUserPointer(window));
-}
-
 // GLFW reports the two sizes one after the other; reading both each time makes one event of them.
 void on_size(GLFWwindow* window, int, int) {
     impl_of(window).core.report_size(window_size(window), framebuffer_size(window));
@@ -64,7 +61,7 @@ void on_close(GLFWwindow* window) {
     impl_of(window).core.report_close_request();
 }
 
-void set_callbacks(GLFWwindow* window) noexcept {
+void set_window_callbacks(GLFWwindow* window) noexcept {
     glfwSetWindowSizeCallback(window, on_size);
     glfwSetFramebufferSizeCallback(window, on_size);
     glfwSetWindowContentScaleCallback(window, on_content_scale);
@@ -87,7 +84,8 @@ WindowImpl::WindowImpl(PlatformImpl& platform, WindowId id, GlfwWindow window)
             .framebuffer = framebuffer_size(handle.get()),
             .scale = content_scale(handle.get())}) {
     glfwSetWindowUserPointer(handle.get(), this);
-    set_callbacks(handle.get());
+    set_window_callbacks(handle.get());
+    set_input_callbacks(handle.get());
     // Some systems give the focus while the window is created, before there was a callback to tell.
     core.report_focused(glfwGetWindowAttrib(handle.get(), GLFW_FOCUSED) == GLFW_TRUE);
 }
@@ -125,6 +123,11 @@ void set_cursor_captured(WindowImpl& impl, bool captured) {
     if (glfwRawMouseMotionSupported() == GLFW_TRUE) { // motion without the system's acceleration
         glfwSetInputMode(impl.handle.get(), GLFW_RAW_MOUSE_MOTION, captured ? GLFW_TRUE : GLFW_FALSE);
     }
+    // Changing the mode may put the cursor elsewhere, which is no motion: it goes on from here.
+    double x = 0.0;
+    double y = 0.0;
+    glfwGetCursorPos(impl.handle.get(), &x, &y);
+    impl.cursor.place(x, y);
 }
 
 NativeHandle native_handle(const WindowImpl& impl) noexcept {

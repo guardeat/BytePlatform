@@ -5,12 +5,12 @@ gamepads as plain data, independent of any renderer or game. The implementation 
 links `bytee::platform_glfw` (GLFW) or `bytee::platform_scripted` (for tests, which script what happens). The API
 depends only on [ByteMath](https://github.com/guardeat/ByteMath).
 
-**Status:** in development; windows open (GLFW) and report what happens to them; keyboard, mouse and gamepads
-follow (see the plan).
+**Status:** in development; windows, keyboard, mouse and text work (GLFW); gamepads follow (see the plan).
 
 ## Build and test
 ```sh
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug      # presets: debug release asan tsan
+./build/debug/bin/01_input_viewer      # prints what you type, click and do to the window
 ```
 Requirements: CMake 3.25+ and a C++23 compiler with `std::expected` (Apple Clang 16+, Clang 17+, GCC 13+, MSVC 2022
 17.6+). ByteMath is fetched, or taken from a `ByteMath` directory next to BytePlatform; GLFW is fetched. On Linux it

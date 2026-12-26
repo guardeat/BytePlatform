@@ -38,6 +38,7 @@ add_library(bytee_platform STATIC
     src/error.cpp
     src/gamepad.cpp
     src/input.cpp
+    src/key.cpp
     src/validation.cpp
 )
 add_library(bytee::platform ALIAS bytee_platform)
@@ -66,6 +67,10 @@ if(BYTEE_PLATFORM_BUILD_GLFW)
     add_subdirectory(glfw)
 endif()
 add_subdirectory(scripted)
+
+if(BYTEE_PLATFORM_BUILD_SAMPLES AND BYTEE_PLATFORM_BUILD_GLFW)
+    add_subdirectory(samples)
+endif()
 
 if(BYTEE_PLATFORM_BUILD_TESTS)
     enable_testing()

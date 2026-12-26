@@ -10,6 +10,8 @@ option(BYTEE_PLATFORM_WARNINGS_AS_ERRORS "Treat warnings as errors in BytePlatfo
 option(BYTEE_PLATFORM_LTO "Link-time optimization for Release builds" ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_PLATFORM_BUILD_GLFW "Build the GLFW implementation (bytee::platform_glfw, fetches GLFW)" ON)
 option(BYTEE_PLATFORM_BUILD_TESTS "Build BytePlatform tests" ${PROJECT_IS_TOP_LEVEL})
+option(BYTEE_PLATFORM_BUILD_SAMPLES "Build BytePlatform samples (they need the GLFW implementation)"
+    ${PROJECT_IS_TOP_LEVEL})
 
 set(BYTEE_PLATFORM_SANITIZE "" CACHE STRING "Sanitizer for top-level builds: address (ASan+UBSan) or thread (TSan)")
 set_property(CACHE BYTEE_PLATFORM_SANITIZE PROPERTY STRINGS "" address thread)

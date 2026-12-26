@@ -13,6 +13,8 @@ endif()
 add_library(bytee_platform_glfw STATIC
     engine_platform.cpp
     engine_window.cpp
+    input_callbacks.cpp
+    key_map.cpp
     session.cpp
     ${native_source}
 )

@@ -1,0 +1,3 @@
+add_executable(01_input_viewer main.cpp event_text.cpp)
+target_link_libraries(01_input_viewer PRIVATE bytee::platform_glfw)
+bytee_platform_configure_target(01_input_viewer)

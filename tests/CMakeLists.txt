@@ -22,7 +22,7 @@ endfunction()
 # The API on its own: errors, the assert macro, ids, events, input.
 bytee_platform_add_test_executable(bytee_platform_api_tests
     SOURCES test_config.cpp test_config_disabled.cpp test_error.cpp test_event_queue.cpp test_gamepad.cpp
-            test_ids.cpp test_input.cpp
+            test_ids.cpp test_input.cpp test_key.cpp
     LIBRARIES bytee::platform
 )
 
@@ -42,6 +42,8 @@ if(BYTEE_PLATFORM_BUILD_GLFW)
     bytee_platform_add_test_executable(bytee_platform_glfw_tests
         SOURCES ${bytee_platform_contract_tests}
                 glfw/test_glfw.cpp
+                glfw/test_input.cpp
+                glfw/test_key_map.cpp
         LIBRARIES bytee::platform_glfw glfw
     )
     # The implementation's private headers: test_glfw.cpp acts on the GLFW windows behind the API.
@@ -96,4 +98,9 @@ if(BYTEE_PLATFORM_ASSERTS STREQUAL "ON" OR (BYTEE_PLATFORM_ASSERTS STREQUAL "AUT
     bytee_platform_add_death_case(moved_from_window "message:   the window was moved from")
     bytee_platform_add_death_case(negative_wait "message:   wait of -1 s: must be finite and not negative")
     bytee_platform_add_death_case(push_window_change "message:   push_event: window changes have their own functions")
+endif()
+
+# The sample starts, polls and stops without a display.
+if(TARGET 01_input_viewer)
+    add_test(NAME samples.01_input_viewer COMMAND 01_input_viewer --headless --frames 3)
 endif()

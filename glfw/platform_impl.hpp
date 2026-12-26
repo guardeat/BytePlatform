@@ -2,6 +2,7 @@
 
 // Private to bytee::platform_glfw: what a Platform and a Window are made of (docs/architecture.md §10).
 
+#include "cursor_tracker.hpp"
 #include "glfw.hpp"
 #include "session.hpp"
 
@@ -32,10 +33,19 @@ struct WindowImpl {
     GlfwWindow handle;
     NativeHandle native;
     WindowCore core;
+    CursorTracker cursor;
 
     WindowImpl(PlatformImpl& platform, WindowId id, GlfwWindow window);
     WindowImpl(const WindowImpl&) = delete;
     WindowImpl& operator=(const WindowImpl&) = delete;
 };
+
+// For GLFW's callbacks.
+[[nodiscard]] inline WindowImpl& impl_of(GLFWwindow* window) noexcept {
+    return *static_cast<WindowImpl*>(glfwGetWindowUserPointer(window));
+}
+
+// Keyboard, text and mouse callbacks (input_callbacks.cpp).
+void set_input_callbacks(GLFWwindow* window) noexcept;
 
 } // namespace bytee::platform::detail

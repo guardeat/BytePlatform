@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <utility>
 
 namespace bytee::platform {
@@ -72,5 +73,9 @@ inline constexpr std::size_t k_mouse_button_count = std::to_underlying(MouseButt
 inline constexpr std::size_t k_gamepad_button_count = std::to_underlying(GamepadButton::DpadLeft) + std::size_t{1};
 inline constexpr std::size_t k_gamepad_stick_count = std::to_underlying(GamepadStick::Right) + std::size_t{1};
 inline constexpr std::size_t k_gamepad_trigger_count = std::to_underlying(GamepadTrigger::Right) + std::size_t{1};
+
+// The enumerator's name ("LeftShift"): for logs and settings, not translated.
+[[nodiscard]] std::string_view to_string(Key key) noexcept;
+[[nodiscard]] std::string_view to_string(MouseButton button) noexcept;
 
 } // namespace bytee::platform
