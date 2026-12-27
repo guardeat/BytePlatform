@@ -18,6 +18,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -25,8 +26,10 @@ namespace bytee::platform::detail::engine {
 
 [[nodiscard]] Result<std::unique_ptr<PlatformImpl>> create_platform(const PlatformDesc& desc);
 void poll(PlatformImpl& impl);
-void wait(PlatformImpl& impl, std::optional<float> seconds);     // none: until something happens
-void wake(PlatformImpl& impl) noexcept;                          // from any thread
+void wait(PlatformImpl& impl, std::optional<float> seconds);                 // none: until something happens
+void wake(PlatformImpl& impl) noexcept;                                      // from any thread
+[[nodiscard]] std::optional<std::string> clipboard_text(PlatformImpl& impl); // none: no text
+void set_clipboard_text(PlatformImpl& impl, std::string_view text);
 [[nodiscard]] std::vector<Monitor> monitors(PlatformImpl& impl); // the primary one first
 
 [[nodiscard]] Result<std::unique_ptr<WindowImpl>> create_window(PlatformImpl& impl, WindowId id,
@@ -36,8 +39,9 @@ void set_visible(WindowImpl& impl, bool visible); // never hides a fullscreen wi
 // Shows the window, and reports its size as far as it is known. core.fullscreen tells whether it is fullscreen already
 // (then a monitor is given); the front-end sets it.
 [[nodiscard]] Result<void> enter_fullscreen(WindowImpl& impl, std::optional<MonitorId> monitor);
-void leave_fullscreen(WindowImpl& impl);                   // only called for fullscreen windows
-void set_cursor_captured(WindowImpl& impl, bool captured); // only called when it changes
+void leave_fullscreen(WindowImpl& impl);                    // only called for fullscreen windows
+void set_cursor_captured(WindowImpl& impl, bool captured);  // only called when it changes
+void set_cursor_shape(WindowImpl& impl, CursorShape shape); // only called when it changes
 [[nodiscard]] NativeHandle native_handle(const WindowImpl& impl) noexcept;
 
 } // namespace bytee::platform::detail::engine

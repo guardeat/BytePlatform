@@ -140,4 +140,19 @@ ImGuiMouseButton to_imgui(MouseButton button) noexcept {
     return ImGuiMouseButton_Left;
 }
 
+platform::CursorShape to_shape(ImGuiMouseCursor cursor) noexcept {
+    using platform::CursorShape;
+    switch (cursor) {
+    case ImGuiMouseCursor_TextInput: return CursorShape::Text;
+    case ImGuiMouseCursor_ResizeAll: return CursorShape::ResizeAll;
+    case ImGuiMouseCursor_ResizeNS: return CursorShape::ResizeVertical;
+    case ImGuiMouseCursor_ResizeEW: return CursorShape::ResizeHorizontal;
+    case ImGuiMouseCursor_ResizeNESW: return CursorShape::ResizeAntidiagonal;
+    case ImGuiMouseCursor_ResizeNWSE: return CursorShape::ResizeDiagonal;
+    case ImGuiMouseCursor_Hand: return CursorShape::Hand;
+    case ImGuiMouseCursor_NotAllowed: return CursorShape::NotAllowed;
+    default: return CursorShape::Arrow;
+    }
+}
+
 } // namespace bytee::samples

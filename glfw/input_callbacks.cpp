@@ -54,6 +54,7 @@ void on_cursor_enter(GLFWwindow* window, int entered) {
     WindowImpl& impl = impl_of(window);
     if (entered != GLFW_TRUE && !impl.core.cursor_captured) { // a captured cursor has no place to leave
         impl.cursor.lose();
+        push(impl, MouseLeft{impl.core.id()});
     }
 }
 

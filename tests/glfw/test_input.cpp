@@ -85,6 +85,7 @@ TEST_CASE("Mouse motion is the way between positions, and coming back into the w
     CHECK(input.mouse.position() == Vec2{111.0f, 95.0f});
 
     call(glfwSetCursorEnterCallback, scene.glfw(), GLFW_FALSE);
+    CHECK(scene.next_events() == std::vector<Event>{platform::MouseLeft{scene.window.id()}});
     call(glfwSetCursorEnterCallback, scene.glfw(), GLFW_TRUE);
     move_to(600.0, 400.0);
     CHECK(next_motion() == Vec2{});

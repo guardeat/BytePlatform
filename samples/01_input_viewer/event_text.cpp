@@ -62,6 +62,7 @@ struct ToText {
         return std::format("mouse: at {}, {}, moved by {}, {}", event.position.x, event.position.y, event.motion.x,
                            event.motion.y);
     }
+    std::string operator()(const platform::MouseLeft&) const { return "mouse: left the window"; }
     std::string operator()(const platform::MouseButtonPressed& event) const {
         return std::format("mouse pressed: {}", platform::to_string(event.button));
     }

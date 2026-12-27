@@ -3,6 +3,7 @@
 // Umbrella header: the whole public API.
 
 #include <bytee/platform/config.hpp>
+#include <bytee/platform/cursor_shape.hpp>
 #include <bytee/platform/error.hpp>
 #include <bytee/platform/event.hpp>
 #include <bytee/platform/frame_clock.hpp>

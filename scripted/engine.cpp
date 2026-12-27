@@ -135,6 +135,16 @@ void leave_fullscreen(WindowImpl& impl) {
 
 void set_cursor_captured(WindowImpl&, bool) {}
 
+void set_cursor_shape(WindowImpl&, CursorShape) {}
+
+std::optional<std::string> clipboard_text(PlatformImpl& impl) {
+    return impl.clipboard;
+}
+
+void set_clipboard_text(PlatformImpl& impl, std::string_view text) {
+    impl.clipboard = text;
+}
+
 NativeHandle native_handle(const WindowImpl&) noexcept {
     return HeadlessHandle{};
 }

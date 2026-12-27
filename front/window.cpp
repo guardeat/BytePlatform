@@ -118,6 +118,18 @@ bool Window::is_cursor_captured() const noexcept {
     return checked(impl_).core.cursor_captured;
 }
 
+void Window::set_cursor_shape(CursorShape shape) {
+    detail::WindowImpl& impl = checked(impl_);
+    if (shape != impl.core.cursor_shape) {
+        impl.core.cursor_shape = shape;
+        detail::engine::set_cursor_shape(impl, shape);
+    }
+}
+
+CursorShape Window::cursor_shape() const noexcept {
+    return checked(impl_).core.cursor_shape;
+}
+
 NativeHandle Window::native_handle() const noexcept {
     return detail::engine::native_handle(checked(impl_));
 }

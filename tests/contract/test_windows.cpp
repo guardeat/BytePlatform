@@ -146,3 +146,14 @@ TEST_CASE("A moved window is the same window; assigning to one closes what it he
     first.set_visible(false);
     first.set_visible(true);
 }
+
+TEST_CASE("Every cursor shape can be shown") {
+    platform::Platform platform = headless_platform();
+    platform::Window window = open(platform);
+    CHECK(window.cursor_shape() == platform::CursorShape::Arrow);
+    for (std::size_t i = platform::k_cursor_shape_count; i-- > 0;) {
+        const auto shape = static_cast<platform::CursorShape>(i);
+        window.set_cursor_shape(shape);
+        CHECK(window.cursor_shape() == shape);
+    }
+}

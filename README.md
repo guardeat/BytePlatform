@@ -6,7 +6,7 @@ links `bytee::platform_glfw` (GLFW) or `bytee::platform_scripted` (for tests, wh
 depends only on [ByteMath](https://github.com/guardeat/ByteMath).
 
 **Status:** the first version is complete (docs/roadmap.md): windows, fullscreen, monitors, keyboard, mouse, text,
-gamepads and a frame clock on GLFW. Tested on macOS and, headless, on Linux; the Windows code has not been built yet.
+gamepads and a frame clock on GLFW. Used on macOS; on Linux and Windows only the headless tests have run (CI).
 
 ## Usage
 ```cmake

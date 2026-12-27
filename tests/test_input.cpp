@@ -180,3 +180,15 @@ TEST_CASE("A copy of the input is independent") {
     CHECK(copy.keyboard.down(Key::A));
     CHECK_FALSE(input.keyboard.down(Key::A));
 }
+
+TEST_CASE("The mouse is over no window once it left") {
+    platform::Input input;
+    const platform::WindowId first{1};
+    const platform::WindowId second{2};
+    input.apply(platform::MouseMoved{.window = first, .position = {5.0f, 6.0f}});
+    input.apply(platform::MouseMoved{.window = second, .position = {7.0f, 8.0f}});
+    input.apply(platform::MouseLeft{first}); // told late
+    CHECK(input.mouse.window() == second);
+    input.apply(platform::MouseLeft{second});
+    CHECK_FALSE(input.mouse.window().has_value());
+}

@@ -23,7 +23,8 @@ public:
     [[nodiscard]] bool pressed(MouseButton button) const noexcept { return buttons_[button].pressed; }
     [[nodiscard]] bool released(MouseButton button) const noexcept { return buttons_[button].released; }
 
-    // The window the mouse last moved in (none: it has not moved yet), and where: points from its top left, y down.
+    // The window the mouse is over (none: over none of them, or it has not moved yet), and where it was last: points
+    // from the window's top left, y down.
     [[nodiscard]] std::optional<WindowId> window() const noexcept { return window_; }
     [[nodiscard]] math::Vec2 position() const noexcept { return position_; }
     // All the motion of this frame, in points: right and down are positive. For mouse look.
@@ -43,6 +44,11 @@ public:
         window_ = window;
         position_ = position;
         motion_ = motion_ + motion;
+    }
+    void leave(WindowId window) noexcept {
+        if (window_ == window) { // it may be over another one already
+            window_.reset();
+        }
     }
     void scroll_by(math::Vec2 scroll) noexcept { scroll_ = scroll_ + scroll; }
 };

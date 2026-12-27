@@ -3,6 +3,7 @@
 // Private to bytee::platform_glfw: what a Platform and a Window are made of (docs/architecture.md §10).
 
 #include "cursor_tracker.hpp"
+#include "cursors.hpp"
 #include "fullscreen.hpp"
 #include "gamepads.hpp"
 #include "glfw.hpp"
@@ -23,6 +24,7 @@ struct PlatformImpl {
     GlfwSession session; // first: windows and events need it
     PlatformCore core;
     GamepadSlots gamepads;
+    Cursors cursors;
 
     PlatformImpl(GlfwSession glfw, const PlatformDesc& desc)
         : session(std::move(glfw))
@@ -38,6 +40,7 @@ using GlfwWindow = std::unique_ptr<GLFWwindow, GlfwWindowDeleter>;
 struct WindowImpl {
     GlfwWindow handle;
     NativeHandle native;
+    Cursors& cursors; // the platform's
     WindowCore core;
     CursorTracker cursor;
     WindowedState windowed; // set when it becomes fullscreen

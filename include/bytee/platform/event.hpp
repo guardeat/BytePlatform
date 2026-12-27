@@ -96,6 +96,12 @@ struct MouseMoved {
     friend bool operator==(const MouseMoved&, const MouseMoved&) = default;
 };
 
+// The cursor left the window; the next MouseMoved says where it is back. Not while the cursor is captured.
+struct MouseLeft {
+    WindowId window;
+    friend bool operator==(const MouseLeft&, const MouseLeft&) = default;
+};
+
 struct MouseButtonPressed {
     WindowId window;
     MouseButton button = MouseButton::Left;
@@ -162,9 +168,9 @@ struct EventsLost {
 
 using Event =
     std::variant<WindowCloseRequested, WindowResized, WindowScaleChanged, WindowFocused, WindowUnfocused,
-                 WindowMinimized, WindowRestored, KeyPressed, KeyReleased, TextEntered, MouseMoved, MouseButtonPressed,
-                 MouseButtonReleased, MouseScrolled, GamepadConnected, GamepadDisconnected, GamepadButtonPressed,
-                 GamepadButtonReleased, GamepadStickMoved, GamepadTriggerMoved, EventsLost>;
+                 WindowMinimized, WindowRestored, KeyPressed, KeyReleased, TextEntered, MouseMoved, MouseLeft,
+                 MouseButtonPressed, MouseButtonReleased, MouseScrolled, GamepadConnected, GamepadDisconnected,
+                 GamepadButtonPressed, GamepadButtonReleased, GamepadStickMoved, GamepadTriggerMoved, EventsLost>;
 
 static_assert(std::is_trivially_copyable_v<Event>);
 

@@ -11,6 +11,7 @@ else()
 endif()
 
 add_library(bytee_platform_glfw STATIC
+    cursors.cpp
     engine_platform.cpp
     engine_monitors.cpp
     engine_window.cpp

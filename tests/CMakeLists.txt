@@ -13,7 +13,8 @@ function(bytee_platform_add_test_executable name)
         # contract/test_windows.cpp -> <name>.contract.test_windows
         string(REGEX REPLACE "\\.cpp$" "" stem "${source}")
         string(REPLACE "/" "." stem "${stem}")
-        add_test(NAME ${name}.${stem} COMMAND ${name} "--source-file=*${source}")
+        get_filename_component(file "${source}" NAME) # alone: compilers write the directories with / or \\
+        add_test(NAME ${name}.${stem} COMMAND ${name} "--source-file=*${file}")
         # A filter that selects nothing would pass silently.
         set_tests_properties(${name}.${stem} PROPERTIES FAIL_REGULAR_EXPRESSION "test cases: +0 [|]")
     endforeach()

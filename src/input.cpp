@@ -38,6 +38,7 @@ struct ApplyEvent {
     void operator()(const MouseMoved& event) const noexcept {
         input.mouse.move(event.window, event.position, event.motion);
     }
+    void operator()(const MouseLeft& event) const noexcept { input.mouse.leave(event.window); }
     void operator()(const MouseButtonPressed& event) const noexcept { input.mouse.press(event.button); }
     void operator()(const MouseButtonReleased& event) const noexcept { input.mouse.release(event.button); }
     void operator()(const MouseScrolled& event) const noexcept { input.mouse.scroll_by(event.scroll); }

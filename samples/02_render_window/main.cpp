@@ -88,7 +88,7 @@ core::Result<void> run(platform::Platform& platform, platform::Window& window, c
         } else {
             platform.wait(); // minimized: sleep until something happens
         }
-        ui.begin_frame(window, platform.events(), clock.tick());
+        ui.begin_frame(platform, window, clock.tick());
         build_ui(state, window, *renderer);
         ImGui::Render();
 

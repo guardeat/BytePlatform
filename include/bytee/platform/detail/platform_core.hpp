@@ -4,6 +4,7 @@
 // each hold one as a member named `core`.
 
 #include <bytee/platform/config.hpp>
+#include <bytee/platform/cursor_shape.hpp>
 #include <bytee/platform/detail/event_queue.hpp>
 #include <bytee/platform/ids.hpp>
 #include <bytee/platform/platform.hpp>
@@ -55,6 +56,7 @@ private:
 
 public:
     bool cursor_captured = false;
+    CursorShape cursor_shape = CursorShape::Arrow;
     bool fullscreen = false;
 
     // `state`: as the window was opened, without events. Not focused yet: getting the focus is reported.

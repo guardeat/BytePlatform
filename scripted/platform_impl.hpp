@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,7 @@ struct PlatformImpl {
     WindowImpl* focused = nullptr; // at most one window has the keyboard, like on a real system
     std::atomic<std::uint32_t> wake_count{0};
     std::vector<Monitor> monitors;
+    std::optional<std::string> clipboard; // its own, not the system's
 
     explicit PlatformImpl(const PlatformDesc& desc);
 

@@ -58,7 +58,7 @@ struct Scene {
             scripted::push_event(platform, event);
         }
         platform.poll();
-        ui.begin_frame(window, platform.events(), 1.0f / 60.0f);
+        ui.begin_frame(platform, window, 1.0f / 60.0f);
         wheel = {ImGui::GetIO().MouseWheelH, ImGui::GetIO().MouseWheel};
         ImGui::SetNextWindowPos({10.0f, 10.0f});
         ImGui::SetNextWindowSize({300.0f, 200.0f});
@@ -186,4 +186,23 @@ TEST_CASE("A captured cursor is not over the UI, whatever its position") {
     scene.window.set_cursor_captured(false);
     scene.click(scene.button);
     CHECK(scene.clicks == 1);
+}
+
+TEST_CASE("The cursor's shape follows the UI, and leaving the window leaves its widgets") {
+    Scene scene;
+    scene.move_to(scene.field);
+    scene.frame();
+    CHECK(scene.window.cursor_shape() == platform::CursorShape::Text);
+    scene.frame({platform::MouseLeft{scene.window.id()}});
+    scene.frame();
+    CHECK_FALSE(ImGui::IsMousePosValid());
+    CHECK(scene.window.cursor_shape() == platform::CursorShape::Arrow);
+}
+
+TEST_CASE("ImGui uses the platform's clipboard") {
+    Scene scene;
+    scene.platform.set_clipboard_text("from elsewhere");
+    CHECK(std::string_view{ImGui::GetClipboardText()} == "from elsewhere");
+    ImGui::SetClipboardText("from the UI");
+    CHECK(scene.platform.clipboard_text() == "from the UI");
 }

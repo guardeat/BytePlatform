@@ -69,3 +69,12 @@ TEST_CASE("Moving a platform keeps its windows") {
     CHECK(window.should_close());
     CHECK_FALSE(moved.events().empty());
 }
+
+TEST_CASE("The clipboard keeps text, beyond ASCII too") {
+    platform::Result<platform::Platform> created = platform::Platform::create({.headless = true});
+    REQUIRE(created.has_value());
+    created->set_clipboard_text("Merhaba dünya");
+    CHECK(created->clipboard_text() == "Merhaba dünya");
+    created->set_clipboard_text("");
+    CHECK(created->clipboard_text().value_or("").empty());
+}

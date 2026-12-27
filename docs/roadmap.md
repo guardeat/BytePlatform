@@ -20,16 +20,16 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
 - [x] **Step 7 — Frame clock, fullscreen, monitors.** `FrameClock`; borderless fullscreen; the monitor list.
 - [x] **Step 8 — Rendering sample and docs.** `02_render_window`: ByteRender in a BytePlatform window with Dear ImGui fed
   from our events; README with usage.
+- [x] **Step 9 — What a UI needs.** Found missing while feeding Dear ImGui in Step 8: `MouseLeft`, cursor shapes and the
+  clipboard. CI builds and tests on Windows too.
 
-## Adoption (in ByteAnimation, after Step 8)
+## Adoption (in ByteAnimation, done)
 - Its samples use BytePlatform instead of the window helpers compiled from ByteRender's `samples/common`.
 
 ## Later
-- An event for the cursor leaving a window (a UI keeps its last widget highlighted), the shape of the cursor and the
-  clipboard: what feeding Dear ImGui in Step 8 found missing.
 - Action mapping (named actions bound to keys and buttons), as a separate module — once two games need the same code
 - Recording and replaying events
-- Cursor shapes, window icons, clipboard, dropped files
+- Window icons, dropped files
 - Gamepad rumble and an IME composition API (GLFW has neither: another implementation, e.g. SDL3)
 - Packaging: `install()` + `find_package(BytePlatform)`
 

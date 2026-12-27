@@ -75,6 +75,14 @@ std::vector<Monitor> Platform::monitors() const {
     return detail::engine::monitors(checked(impl_));
 }
 
+std::optional<std::string> Platform::clipboard_text() const {
+    return detail::engine::clipboard_text(checked(impl_));
+}
+
+void Platform::set_clipboard_text(std::string_view text) {
+    detail::engine::set_clipboard_text(checked(impl_), text);
+}
+
 void Platform::poll() {
     detail::PlatformImpl& impl = checked(impl_);
     detail::engine::poll(impl);

@@ -77,6 +77,7 @@ NativeHandle describe(GLFWwindow* window) {
 WindowImpl::WindowImpl(PlatformImpl& platform, WindowId id, GlfwWindow window)
     : handle(std::move(window))
     , native(describe(handle.get()))
+    , cursors(platform.cursors)
     , core(platform.core, id,
            {.size = window_size(handle.get()),
             .framebuffer = framebuffer_size(handle.get()),
@@ -130,6 +131,10 @@ void set_cursor_captured(WindowImpl& impl, bool captured) {
     double y = 0.0;
     glfwGetCursorPos(impl.handle.get(), &x, &y);
     impl.cursor.place(x, y);
+}
+
+void set_cursor_shape(WindowImpl& impl, CursorShape shape) {
+    glfwSetCursor(impl.handle.get(), impl.cursors.get(shape));
 }
 
 NativeHandle native_handle(const WindowImpl& impl) noexcept {

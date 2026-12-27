@@ -19,6 +19,11 @@ ImVec2 to_vec(platform::Size size) noexcept {
     return {static_cast<float>(size.width), static_cast<float>(size.height)};
 }
 
+// Nothing is hovered.
+void move_nowhere() {
+    ImGui::GetIO().AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+}
+
 void feed_key(std::optional<Key> key, bool down) {
     if (key) {
         ImGui::GetIO().AddKeyEvent(to_imgui(*key), down);
@@ -35,6 +40,7 @@ struct Feed {
     void operator()(const platform::MouseMoved& event) const {
         ImGui::GetIO().AddMousePosEvent(event.position.x, event.position.y);
     }
+    void operator()(const platform::MouseLeft&) const { move_nowhere(); }
     void operator()(const platform::MouseButtonPressed& event) const {
         ImGui::GetIO().AddMouseButtonEvent(to_imgui(event.button), true);
     }
@@ -47,7 +53,7 @@ struct Feed {
     void operator()(const platform::WindowFocused&) const { ImGui::GetIO().AddFocusEvent(true); }
     void operator()(const platform::WindowUnfocused&) const {
         ImGui::GetIO().AddFocusEvent(false);
-        ImGui::GetIO().AddMousePosEvent(-FLT_MAX, -FLT_MAX); // nowhere: nothing stays hovered
+        move_nowhere();
     }
     void operator()(const platform::EventsLost&) const {
         ImGui::GetIO().ClearInputKeys();
@@ -84,13 +90,16 @@ ImGuiBridge::ImGuiBridge() {
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr; // no imgui.ini next to the program
     io.BackendPlatformName = "bytee::platform";
+    io.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
+    connect_clipboard();
 }
 
 ImGuiBridge::~ImGuiBridge() {
     ImGui::DestroyContext();
 }
 
-void ImGuiBridge::begin_frame(const platform::Window& window, std::span<const platform::Event> events, float seconds) {
+void ImGuiBridge::begin_frame(platform::Platform& platform, platform::Window& window, float seconds) {
+    platform_ = &platform;
     ImGuiIO& io = ImGui::GetIO();
     const platform::Size size = window.size();
     const platform::Size framebuffer = window.framebuffer_size();
@@ -102,15 +111,31 @@ void ImGuiBridge::begin_frame(const platform::Window& window, std::span<const pl
     io.DeltaTime = std::max(seconds, 1e-6f); // ImGui wants it positive
 
     input_.begin_frame();
-    for (const platform::Event& event : events) {
+    for (const platform::Event& event : platform.events()) {
         if (!is_elsewhere(event, window.id()) && !(window.is_cursor_captured() && is_pointing(event))) {
             feed(event);
         }
     }
     if (window.is_cursor_captured()) {
-        io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+        move_nowhere();
+    } else {
+        window.set_cursor_shape(to_shape(ImGui::GetMouseCursor())); // as of the last frame
     }
     ImGui::NewFrame();
+}
+
+void ImGuiBridge::connect_clipboard() {
+    ImGuiPlatformIO& io = ImGui::GetPlatformIO();
+    io.Platform_ClipboardUserData = this;
+    io.Platform_GetClipboardTextFn = [](ImGuiContext*) -> const char* {
+        auto& bridge = *static_cast<ImGuiBridge*>(ImGui::GetPlatformIO().Platform_ClipboardUserData);
+        bridge.clipboard_ = bridge.platform_->clipboard_text().value_or("");
+        return bridge.clipboard_.c_str();
+    };
+    io.Platform_SetClipboardTextFn = [](ImGuiContext*, const char* text) {
+        static_cast<ImGuiBridge*>(ImGui::GetPlatformIO().Platform_ClipboardUserData)
+            ->platform_->set_clipboard_text(text);
+    };
 }
 
 bool ImGuiBridge::consumes(const platform::Event& event) const {

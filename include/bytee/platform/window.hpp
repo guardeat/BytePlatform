@@ -3,6 +3,7 @@
 // Window: one window of the operating system. Created by Platform::create_window; declared here once and defined by the
 // implementation library a program links (docs/architecture.md §4).
 
+#include <bytee/platform/cursor_shape.hpp>
 #include <bytee/platform/error.hpp>
 #include <bytee/platform/ids.hpp>
 #include <bytee/platform/native_handle.hpp>
@@ -75,6 +76,10 @@ public:
     // A captured cursor is hidden and not limited by the window or the screen: mouse look with Mouse::motion.
     void set_cursor_captured(bool captured);
     [[nodiscard]] bool is_cursor_captured() const noexcept;
+
+    // What the cursor looks like over this window (the arrow at first); the arrow where the system has no such cursor.
+    void set_cursor_shape(CursorShape shape);
+    [[nodiscard]] CursorShape cursor_shape() const noexcept;
 
     // Valid while the window exists.
     [[nodiscard]] NativeHandle native_handle() const noexcept;

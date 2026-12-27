@@ -31,6 +31,7 @@ include/bytee/platform/
   ids.hpp             WindowId, GamepadId, MonitorId
   key.hpp             Key, MouseButton, GamepadButton, GamepadStick, GamepadTrigger
   size.hpp            Size
+  cursor_shape.hpp    CursorShape
   monitor.hpp         Monitor
   event.hpp           the event structs, Event (std::variant)
   keyboard.hpp        Keyboard
@@ -141,6 +142,7 @@ while (!window->should_close()) {
   returns `Unavailable` for a monitor that is not connected. A hidden window is shown by it, and hiding a fullscreen
   window ends it. The new size comes as `WindowResized`, like any other. If the monitor is unplugged, the system moves
   the window; leaving still brings the old size back.
+- `set_cursor_shape(shape)` picks one of the system's cursors (`CursorShape`); the arrow stands in for one it lacks.
 - `native_handle()` returns what a renderer presents to, without window-system types:
   ```cpp
   struct MetalHandle { void* layer; };                      // CAMetalLayer*
@@ -152,6 +154,9 @@ while (!window->should_close()) {
   ```
   ByteRender's `rhi::NativeWindow` has the same cases; the application converts with one `std::visit`, so neither
   library knows the other. On macOS the window owns the layer and keeps its `contentsScale` right.
+
+**Clipboard.** `Platform::clipboard_text()` (none: it holds no text) and `set_clipboard_text()`. Headless and scripted
+platforms have one of their own and leave the system's alone.
 
 **Monitors.** `Platform::monitors()` lists the connected ones as values, the primary one first: `MonitorId`, name, size in
 points, scale, refresh rate. A monitor keeps its id while it is connected and gets a new one when plugged in again. There
@@ -165,7 +170,7 @@ is no event for it: a settings menu lists them when it opens.
 |---|---|
 | Window | `WindowCloseRequested`, `WindowResized` (points and pixels), `WindowScaleChanged`, `WindowFocused`, `WindowUnfocused`, `WindowMinimized`, `WindowRestored` |
 | Keyboard | `KeyPressed` (with `repeat`), `KeyReleased`, `TextEntered` (one `char32_t`) |
-| Mouse | `MouseMoved` (position and motion), `MouseButtonPressed`, `MouseButtonReleased`, `MouseScrolled` |
+| Mouse | `MouseMoved` (position and motion), `MouseLeft` (the window), `MouseButtonPressed`, `MouseButtonReleased`, `MouseScrolled` |
 | Gamepad | `GamepadConnected`, `GamepadDisconnected`, `GamepadButtonPressed`, `GamepadButtonReleased`, `GamepadStickMoved`, `GamepadTriggerMoved` |
 | Queue | `EventsLost` (how many) |
 
@@ -285,5 +290,4 @@ input logic alone no platform is needed: tests build an `Event` array and call `
   that work going on in a sibling checkout does not reach our builds. CI leaves this sample out
   (`BYTEE_PLATFORM_BUILD_RENDER_SAMPLE=OFF`).
 - Dear ImGui is fed from `Event` by a small bridge (`samples/imgui`) instead of its GLFW backend: no `GLFWwindow*` leaves
-  the library, and the bridge shows whether the events are complete. It is tested on scripted windows. Found missing:
-  the cursor leaving the window, cursor shapes, the clipboard (roadmap, Later).
+  the library, and the bridge shows whether the events are complete. It is tested on scripted windows.

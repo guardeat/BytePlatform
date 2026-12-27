@@ -25,6 +25,15 @@ void wait(PlatformImpl& impl, std::optional<float> seconds) {
     impl.gamepads.poll(impl.core);
 }
 
+std::optional<std::string> clipboard_text(PlatformImpl&) {
+    const char* text = glfwGetClipboardString(nullptr);
+    return text == nullptr ? std::nullopt : std::optional<std::string>{text};
+}
+
+void set_clipboard_text(PlatformImpl&, std::string_view text) {
+    glfwSetClipboardString(nullptr, std::string{text}.c_str());
+}
+
 void wake(PlatformImpl&) noexcept {
     glfwPostEmptyEvent();
 }

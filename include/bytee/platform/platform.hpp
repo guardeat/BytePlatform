@@ -21,7 +21,10 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace bytee::platform {
@@ -61,6 +64,10 @@ public:
 
     // The connected monitors, the primary one first; empty without any. Allocates: for settings menus, not every frame.
     [[nodiscard]] std::vector<Monitor> monitors() const;
+
+    // The system's clipboard, shared with other programs. None: it holds no text. UTF-8.
+    [[nodiscard]] std::optional<std::string> clipboard_text() const;
+    void set_clipboard_text(std::string_view text);
 
     // Collects what happened since the last poll or wait: events() lists it, and windows report it.
     void poll();
