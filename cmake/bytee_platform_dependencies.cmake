@@ -21,6 +21,8 @@ function(bytee_platform_fetch_doctest)
     FetchContent_MakeAvailable(doctest)
     add_library(bytee_platform_doctest INTERFACE)
     target_include_directories(bytee_platform_doctest SYSTEM INTERFACE "${doctest_SOURCE_DIR}")
+    # doctest only declares std::ostream by default, which MSVC's standard library does not get along with.
+    target_compile_definitions(bytee_platform_doctest INTERFACE DOCTEST_CONFIG_USE_STD_HEADERS)
 endfunction()
 
 # ByteMath: header-only, from BYTEE_PLATFORM_BYTEMATH_DIR (the sibling directory, when there is one) or else fetched,
