@@ -28,8 +28,8 @@ performance — none optional.**
    an implementation; only `bytee::platform_glfw` knows GLFW.
 2. **The implementation is chosen at build time** (architecture §4): the API's classes are declared once and defined
    by exactly one implementation library; a program links one. **No virtual dispatch.**
-3. **No renderer.** BytePlatform never includes ByteRender or a graphics API; it hands out a `NativeHandle`. Only the
-   samples use ByteRender.
+3. **No renderer.** BytePlatform never includes ByteGPU or a graphics API; it hands out a `NativeHandle`. Only the
+   samples use ByteGPU.
 4. Third-party code (GLFW, doctest) is linked `PRIVATE` to the module that needs it and never appears in public headers.
 5. **No static classes, no singletons, no global mutable state.** Every object is an instance. Sole exception: GLFW's
    process-wide state, hidden in its implementation (architecture §10).

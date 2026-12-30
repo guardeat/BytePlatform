@@ -1,5 +1,5 @@
 # Dependencies, pinned by SHA-256. The API depends only on ByteMath; GLFW is for bytee::platform_glfw, doctest for
-# tests, Dear ImGui and ByteRender for samples.
+# tests, Dear ImGui and ByteGPU for samples.
 
 # Populate directly instead of through a sub-build, whose own cache records absolute paths: after the project directory
 # is moved, `cmake --fresh` is then enough (CMake 3.30+; older versions need the build directory deleted).
@@ -69,7 +69,7 @@ function(bytee_platform_fetch_glfw)
     endif()
 endfunction()
 
-# Dear ImGui, without any of its backends: samples/imgui feeds it. The version ByteRender's ImGui pass is written for.
+# Dear ImGui, without any of its backends: samples/imgui feeds it. The version ByteGPU's ImGui pass is written for.
 function(bytee_platform_fetch_imgui)
     FetchContent_Declare(imgui
         URL https://github.com/ocornut/imgui/archive/refs/tags/v1.91.9b.tar.gz
@@ -90,20 +90,20 @@ function(bytee_platform_fetch_imgui)
     endif()
 endfunction()
 
-# ByteRender for samples/02_render_window, from BYTEE_PLATFORM_BYTERENDER_DIR or else fetched. Its libraries only.
-function(bytee_platform_add_byterender out_dir)
-    set(source_dir "${BYTEE_PLATFORM_BYTERENDER_DIR}")
+# ByteGPU for samples/02_render_window, from BYTEE_PLATFORM_BYTEGPU_DIR or else fetched. Its libraries only.
+function(bytee_platform_add_bytegpu out_dir)
+    set(source_dir "${BYTEE_PLATFORM_BYTEGPU_DIR}")
     if(NOT source_dir)
-        FetchContent_Declare(byterender
-            URL https://github.com/guardeat/ByteRender/archive/a0b5f0664abc8e6c33eb878a0da412da4bae42a3.tar.gz
-            URL_HASH SHA256=f3922cf8d8b79fb36a009ce37db15d5e89d19b987fd53eec908d5425d782835b
+        FetchContent_Declare(bytegpu
+            URL https://github.com/guardeat/ByteGPU/archive/f8e410ed847729db3637fac809b4fa80548a1680.tar.gz
+            URL_HASH SHA256=14bfcb61ba2bfb45b2efa651d07918018ab529469b7e082805aafea860cef6bc
             SOURCE_SUBDIR do-not-build
         )
-        FetchContent_MakeAvailable(byterender)
-        set(source_dir "${byterender_SOURCE_DIR}")
+        FetchContent_MakeAvailable(bytegpu)
+        set(source_dir "${bytegpu_SOURCE_DIR}")
     elseif(NOT EXISTS "${source_dir}/CMakeLists.txt")
-        message(FATAL_ERROR "ByteRender not found in BYTEE_PLATFORM_BYTERENDER_DIR='${source_dir}'")
+        message(FATAL_ERROR "ByteGPU not found in BYTEE_PLATFORM_BYTEGPU_DIR='${source_dir}'")
     endif()
-    add_subdirectory("${source_dir}" "${PROJECT_BINARY_DIR}/_deps/byterender" EXCLUDE_FROM_ALL)
+    add_subdirectory("${source_dir}" "${PROJECT_BINARY_DIR}/_deps/bytegpu" EXCLUDE_FROM_ALL)
     set(${out_dir} "${source_dir}" PARENT_SCOPE)
 endfunction()

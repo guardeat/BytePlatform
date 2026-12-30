@@ -1,13 +1,13 @@
 #pragma once
 
-// Everything ByteRender in this sample. It knows BytePlatform's sizes and native handles, not its windows.
+// Everything ByteGPU in this sample. It knows BytePlatform's sizes and native handles, not its windows.
 
 #include <bytee/core/log.hpp>
 #include <bytee/core/result.hpp>
+#include <bytee/gpu/graph/render_graph.hpp>
+#include <bytee/gpu/instance_factory.hpp>
 #include <bytee/platform/native_handle.hpp>
 #include <bytee/platform/size.hpp>
-#include <bytee/render/graph/render_graph.hpp>
-#include <bytee/render/rhi/instance_factory.hpp>
 
 #include <imgui_pass.hpp>
 #include <memory>
@@ -19,10 +19,10 @@ namespace bytee::samples {
 // Draws a triangle and Dear ImGui's current draw data into a window.
 class Renderer {
 private:
-    render::rhi::Instance instance_;              // in the order they need each other
-    std::unique_ptr<render::rhi::Device> device_; // the passes and the graph point to it
-    render::rhi::Swapchain swapchain_;
-    render::RenderGraph graph_;
+    gpu::Instance instance_;              // in the order they need each other
+    std::unique_ptr<gpu::Device> device_; // the passes and the graph point to it
+    gpu::Swapchain swapchain_;
+    gpu::graph::RenderGraph graph_;
     TrianglePass triangle_;
     ImGuiPass imgui_;
 
@@ -34,15 +34,15 @@ public:
     ~Renderer();
 
     // False: there is nothing to draw to (the window is minimized). `framebuffer`: pixels.
-    [[nodiscard]] core::Result<bool> draw(platform::Size framebuffer, const render::rhi::ClearColor& background);
+    [[nodiscard]] core::Result<bool> draw(platform::Size framebuffer, const gpu::ClearColor& background);
     [[nodiscard]] std::string_view adapter_name() const noexcept { return device_->adapter().name; }
 
 private:
     friend core::Result<Renderer> create_renderer(core::Logger& logger, const platform::NativeHandle& window,
                                                   platform::Size framebuffer);
 
-    Renderer(render::rhi::Instance instance, std::unique_ptr<render::rhi::Device> device,
-             render::rhi::Swapchain swapchain, TrianglePass triangle, ImGuiPass imgui);
+    Renderer(gpu::Instance instance, std::unique_ptr<gpu::Device> device, gpu::Swapchain swapchain,
+             TrianglePass triangle, ImGuiPass imgui);
 };
 
 // Needs a current ImGui context. `framebuffer`: pixels.

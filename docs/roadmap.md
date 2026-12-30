@@ -18,13 +18,13 @@ One step per prompt. Each step: plan → implement → from-scratch build of eve
   Sample `01_input_viewer` (prints events).
 - [x] **Step 6 — Gamepads.** Connecting and disconnecting, buttons, sticks, triggers, dead zones.
 - [x] **Step 7 — Frame clock, fullscreen, monitors.** `FrameClock`; borderless fullscreen; the monitor list.
-- [x] **Step 8 — Rendering sample and docs.** `02_render_window`: ByteRender in a BytePlatform window with Dear ImGui fed
+- [x] **Step 8 — Rendering sample and docs.** `02_render_window`: ByteGPU in a BytePlatform window with Dear ImGui fed
   from our events; README with usage.
 - [x] **Step 9 — What a UI needs.** Found missing while feeding Dear ImGui in Step 8: `MouseLeft`, cursor shapes and the
   clipboard. CI builds and tests on Windows too.
 
 ## Adoption (in ByteAnimation, done)
-- Its samples use BytePlatform instead of the window helpers compiled from ByteRender's `samples/common`.
+- Its samples use BytePlatform instead of the window helpers compiled from ByteGPU's `samples/common`.
 
 ## Later
 - Action mapping (named actions bound to keys and buttons), as a separate module — once two games need the same code

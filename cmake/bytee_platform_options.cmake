@@ -13,9 +13,9 @@ option(BYTEE_PLATFORM_BUILD_TESTS "Build BytePlatform tests" ${PROJECT_IS_TOP_LE
 option(BYTEE_PLATFORM_BUILD_SAMPLES "Build BytePlatform samples (they need the GLFW implementation)"
     ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_PLATFORM_BUILD_RENDER_SAMPLE
-    "Build the sample that uses ByteRender (fetches it; needs glslangValidator, and Vulkan to run)" ON)
-set(BYTEE_PLATFORM_BYTERENDER_DIR "" CACHE PATH
-    "ByteRender source directory for that sample; empty: fetch the pinned version")
+    "Build the sample that uses ByteGPU (fetches it; needs glslangValidator, and Vulkan to run)" ON)
+set(BYTEE_PLATFORM_BYTEGPU_DIR "" CACHE PATH
+    "ByteGPU source directory for that sample; empty: fetch the pinned version")
 
 set(BYTEE_PLATFORM_SANITIZE "" CACHE STRING "Sanitizer for top-level builds: address (ASan+UBSan) or thread (TSan)")
 set_property(CACHE BYTEE_PLATFORM_SANITIZE PROPERTY STRINGS "" address thread)

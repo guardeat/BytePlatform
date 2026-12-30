@@ -7,8 +7,6 @@
 
 namespace bytee::samples {
 
-namespace rhi = render::rhi;
-
 namespace {
 
 constexpr std::uint32_t k_frames_in_flight = 2;
@@ -21,18 +19,18 @@ core::Extent2D to_extent(platform::Size size) noexcept {
 
 core::Result<Renderer> create_renderer(core::Logger& logger, const platform::NativeHandle& window,
                                        platform::Size framebuffer) {
-    const rhi::InstanceFactory factory{logger};
-    core::Result<rhi::Instance> instance =
+    const gpu::InstanceFactory factory{logger};
+    core::Result<gpu::Instance> instance =
         factory.create_instance({.app_name = "02_render_window", .enable_validation = true});
     if (!instance) {
         return std::move(instance).error();
     }
-    core::Result<rhi::Device> created = instance->create_device({.debug_name = "Device"});
+    core::Result<gpu::Device> created = instance->create_device({.debug_name = "Device"});
     if (!created) {
         return std::move(created).error();
     }
-    auto device = std::make_unique<rhi::Device>(std::move(*created));
-    core::Result<rhi::Swapchain> swapchain = device->create_swapchain(
+    auto device = std::make_unique<gpu::Device>(std::move(*created));
+    core::Result<gpu::Swapchain> swapchain = device->create_swapchain(
         {.window = to_native_window(window), .extent = to_extent(framebuffer), .frames_in_flight = k_frames_in_flight});
     if (!swapchain) {
         return std::move(swapchain).error();
@@ -49,7 +47,7 @@ core::Result<Renderer> create_renderer(core::Logger& logger, const platform::Nat
                     std::move(*imgui)};
 }
 
-Renderer::Renderer(rhi::Instance instance, std::unique_ptr<rhi::Device> device, rhi::Swapchain swapchain,
+Renderer::Renderer(gpu::Instance instance, std::unique_ptr<gpu::Device> device, gpu::Swapchain swapchain,
                    TrianglePass triangle, ImGuiPass imgui)
     : instance_(std::move(instance))
     , device_(std::move(device))
@@ -64,9 +62,9 @@ Renderer::~Renderer() {
     }
 }
 
-core::Result<bool> Renderer::draw(platform::Size framebuffer, const rhi::ClearColor& background) {
+core::Result<bool> Renderer::draw(platform::Size framebuffer, const gpu::ClearColor& background) {
     swapchain_.resize(to_extent(framebuffer)); // does nothing unless the size changed
-    core::Result<rhi::SwapchainFrame> frame = swapchain_.acquire();
+    core::Result<gpu::SwapchainFrame> frame = swapchain_.acquire();
     if (!frame) {
         return std::move(frame).error();
     }
@@ -74,18 +72,18 @@ core::Result<bool> Renderer::draw(platform::Size framebuffer, const rhi::ClearCo
         return false;
     }
     graph_.reset();
-    const render::TextureRef backbuffer = graph_.import_texture(
-        "backbuffer", frame->texture, {.before = rhi::ResourceState::Undefined, .after = rhi::ResourceState::Present});
+    const gpu::graph::TextureRef backbuffer = graph_.import_texture(
+        "backbuffer", frame->texture, {.before = gpu::ResourceState::Undefined, .after = gpu::ResourceState::Present});
     triangle_.set_target(backbuffer);
     triangle_.set_clear_color(background);
     graph_.add_pass("Triangle", triangle_);
     imgui_.set_target(backbuffer);
     graph_.add_pass("ImGui", imgui_);
-    core::Result<rhi::CommandList> commands = graph_.record();
+    core::Result<gpu::CommandList> commands = graph_.record();
     if (!commands) {
         return std::move(commands).error();
     }
-    if (core::Result<rhi::SyncPoint> presented = device_->present(swapchain_, std::move(*commands)); !presented) {
+    if (core::Result<gpu::SyncPoint> presented = device_->present(swapchain_, std::move(*commands)); !presented) {
         return std::move(presented).error();
     }
     return true;

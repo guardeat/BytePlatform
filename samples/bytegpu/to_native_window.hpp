@@ -1,9 +1,9 @@
 #pragma once
 
-// The one place where BytePlatform and ByteRender meet: a window as ByteRender wants it described.
+// The one place where BytePlatform and ByteGPU meet: a window as ByteGPU wants it described.
 
+#include <bytee/gpu/native_window.hpp>
 #include <bytee/platform/native_handle.hpp>
-#include <bytee/render/rhi/native_window.hpp>
 
 #include <variant>
 
@@ -12,7 +12,7 @@ namespace bytee::samples {
 namespace detail {
 
 struct ToNativeWindow {
-    using NativeWindow = render::rhi::NativeWindow;
+    using NativeWindow = gpu::NativeWindow;
     using Platform = NativeWindow::Platform;
 
     NativeWindow operator()(const platform::MetalHandle& metal) const noexcept {
@@ -32,7 +32,7 @@ struct ToNativeWindow {
 
 } // namespace detail
 
-[[nodiscard]] inline render::rhi::NativeWindow to_native_window(const platform::NativeHandle& handle) noexcept {
+[[nodiscard]] inline gpu::NativeWindow to_native_window(const platform::NativeHandle& handle) noexcept {
     return std::visit(detail::ToNativeWindow{}, handle);
 }
 

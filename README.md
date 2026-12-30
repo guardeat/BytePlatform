@@ -61,9 +61,9 @@ platform.poll(); // events() lists both
 ```sh
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug      # presets: debug release asan tsan
 ./build/debug/bin/01_input_viewer      # prints what you type, click and do to the window
-./build/debug/bin/02_render_window     # ByteRender and Dear ImGui in a BytePlatform window
+./build/debug/bin/02_render_window     # ByteGPU and Dear ImGui in a BytePlatform window
 ```
-The second sample fetches [ByteRender](https://github.com/guardeat/ByteRender) and needs `glslangValidator` to build and
+The second sample fetches [ByteGPU](https://github.com/guardeat/ByteGPU) and needs `glslangValidator` to build and
 Vulkan to run; `-DBYTEE_PLATFORM_BUILD_RENDER_SAMPLE=OFF` leaves it out.
 
 Requirements: CMake 3.25+ and a C++23 compiler with `std::expected` (Apple Clang 16+, Clang 17+, GCC 13+, MSVC 2022

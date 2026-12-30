@@ -1,4 +1,4 @@
-// ByteRender in a BytePlatform window, with Dear ImGui fed from our events. Whatever the UI does not take reaches the
+// ByteGPU in a BytePlatform window, with Dear ImGui fed from our events. Whatever the UI does not take reaches the
 // "game": scrolling outside the UI changes the background's brightness, Alt+Enter goes to fullscreen and back, Escape
 // ends the program.
 //
@@ -26,7 +26,7 @@ using bytee::samples::Renderer;
 namespace {
 
 struct State {
-    bytee::render::rhi::ClearColor background{0.02f, 0.02f, 0.03f, 1.0f};
+    bytee::gpu::ClearColor background{0.02f, 0.02f, 0.03f, 1.0f};
     std::array<char, 64> text{};
     bool show_demo = false;
 };
@@ -119,7 +119,7 @@ int main(int argc, char** argv) {
         logger.error("{}", platform.error().message);
         return 1;
     }
-    platform::Result<platform::Window> window = platform->create_window({.title = "BytePlatform + ByteRender"});
+    platform::Result<platform::Window> window = platform->create_window({.title = "BytePlatform + ByteGPU"});
     if (!window) {
         logger.error("{}", window.error().message);
         return 1;

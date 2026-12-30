@@ -49,8 +49,8 @@ front/                every Platform and Window function, written once, compiled
                       engine.hpp, the functions an implementation supplies
 glfw/                 bytee::platform_glfw: the engine functions on GLFW, private headers
 scripted/             bytee::platform_scripted: the engine functions; include/bytee/platform/scripted.hpp
-samples/              01_input_viewer; 02_render_window (ByteRender); for other projects' samples too: imgui/
-                      (Dear ImGui fed from events), byterender/ (a window as ByteRender wants it)
+samples/              01_input_viewer; 02_render_window (ByteGPU); for other projects' samples too: imgui/
+                      (Dear ImGui fed from events), bytegpu/ (a window as ByteGPU wants it)
 tests/                doctest tests (contract tests run against each implementation), death tests, allocation tests
 ```
 
@@ -152,7 +152,7 @@ while (!window->should_close()) {
   struct HeadlessHandle {};                                 // nothing to present to
   using NativeHandle = std::variant<MetalHandle, Win32Handle, XlibHandle, WaylandHandle, HeadlessHandle>;
   ```
-  ByteRender's `rhi::NativeWindow` has the same cases; the application converts with one `std::visit`, so neither
+  ByteGPU's `gpu::NativeWindow` has the same cases; the application converts with one `std::visit`, so neither
   library knows the other. On macOS the window owns the layer and keeps its `contentsScale` right.
 
 **Clipboard.** `Platform::clipboard_text()` (none: it holds no text) and `set_clipboard_text()`. Headless and scripted
@@ -225,7 +225,7 @@ independent of `Platform`. Splitting frames into fixed steps is BytePhysics' `Fi
   `GLFW_NO_API` (no OpenGL context).
 - **Global state.** GLFW is initialized once per process and `glfwPollEvents` serves every window, so two platforms
   would take each other's events. Therefore **one `Platform` may be alive at a time**; a second `create()` returns
-  `ErrorCode::AlreadyExists`. This is the library's only global state (ByteRender's `Instance` has the same rule for
+  `ErrorCode::AlreadyExists`. This is the library's only global state (ByteGPU's `Instance` has the same rule for
   the same reason).
 - Callbacks reach their `WindowImpl` through GLFW's window user pointer and only append to the event queue. No error
   callback is installed: failures read `glfwGetError` into the returned `Error`.
@@ -286,7 +286,7 @@ input logic alone no platform is needed: tests build an `Event` array and call `
   death tests for the asserts; zero-allocation tests for `poll`, `events` and `Input::update`.
 - What a headless test cannot see (real keyboards, HiDPI screens, capture, gamepads) is checked by hand with
   `01_input_viewer`, and the step's commit says on which system.
-- Samples: ByteRender is used by `02_render_window` only, a pinned commit of it (or `BYTEE_PLATFORM_BYTERENDER_DIR`), so
+- Samples: ByteGPU is used by `02_render_window` only, a pinned commit of it (or `BYTEE_PLATFORM_BYTEGPU_DIR`), so
   that work going on in a sibling checkout does not reach our builds. CI leaves this sample out
   (`BYTEE_PLATFORM_BUILD_RENDER_SAMPLE=OFF`).
 - Dear ImGui is fed from `Event` by a small bridge (`samples/imgui`) instead of its GLFW backend: no `GLFWwindow*` leaves

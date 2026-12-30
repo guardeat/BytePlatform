@@ -13,7 +13,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Without the ByteRender sample: it needs Vulkan's tools.
+# Without the ByteGPU sample: it needs Vulkan's tools.
 jobs:
   macos:
     runs-on: macos-latest
